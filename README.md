@@ -1,2 +1,2 @@
-# black_hole
-Black hole modelling project repository made during BSUIR studies
+# Black hole modelling
+Repo for black hole modelling project made during BSUIR studies
