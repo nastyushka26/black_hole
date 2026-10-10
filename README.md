@@ -1,2 +1,2 @@
-# Black hole modelling
-Repo for black hole modelling project made during BSUIR studies
+# Black hole visualization
+Repo for black hole visualization project made during BSUIR studies
