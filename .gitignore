@@ -1,3 +1,3 @@
-*.vcxproj
+*.vcxproj*
 x64/
 black_hole/
