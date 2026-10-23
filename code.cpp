@@ -1,13 +1,49 @@
+#include <glad/glad.h>
 #include <Windows.h>
-#include <dwmapi.h>
+#include <dwmapi.h> // for dark mode
 #pragma comment(lib, "dwmapi.lib")
+#pragma comment(lib, "opengl32.lib")
 
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
 #endif
 #define DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 19
 
+int winHeight = 720;
+int winWidth = 1280;
+
 LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+HDC hdc = nullptr;
+HGLRC hPaintContext = nullptr;
+
+int initOpenGL(HWND hWnd) {
+	// get device context for initialization of paint context
+	hdc = GetDC(hWnd);
+	// fill pixel format descriptor for device context
+	PIXELFORMATDESCRIPTOR pfd = { };
+	pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
+	pfd.nVersion = 1;
+	pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_DOUBLEBUFFER | PFD_SUPPORT_OPENGL;
+	pfd.iPixelType = PFD_TYPE_RGBA;
+	pfd.cDepthBits = 24;
+	pfd.cColorBits = 32;
+	/*pfd.iLayerType = PFD_MAIN_PLANE; not using*/
+	// get pixel format descriptor
+	int iPixelFormat = ChoosePixelFormat(hdc, &pfd);
+	// set pixel format for device context
+	SetPixelFormat(hdc, iPixelFormat, &pfd);
+
+	// create paint context for drawing using opengl functions
+	hPaintContext = wglCreateContext(hdc);
+	// set paint context as current
+	wglMakeCurrent(hdc, hPaintContext);
+
+	if (!gladLoadGL()) {
+		return -1;
+	}
+
+	return 0;
+}
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow) {
 	WNDCLASS winClass = {};
@@ -24,8 +60,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 		L"Main Window Class",
 		L"Black Hole modelling",
 		WS_OVERLAPPEDWINDOW,
-		CW_USEDEFAULT, 0,
-		CW_USEDEFAULT, 0,
+		85, 20,
+		winWidth, winHeight,
 		NULL,
 		NULL,
 		hInstance,
@@ -35,44 +71,59 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	// failed to create an instance of window
 	if (hWnd == NULL) { return 0; }
 
-	BOOL userDarkMode = TRUE;
-
-	HRESULT hResult = DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &userDarkMode, sizeof(userDarkMode));
-
-	if (FAILED(hResult)) { 
-		DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, &userDarkMode, sizeof(userDarkMode));
+	{   // part of making system elements dark moded
+		BOOL userDarkMode = TRUE;
+		HRESULT hResult = DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &userDarkMode, sizeof(userDarkMode));
+		if (FAILED(hResult)) {
+			DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, &userDarkMode, sizeof(userDarkMode));
+		}
 	}
 
 	ShowWindow(hWnd, nCmdShow);
 	UpdateWindow(hWnd);
 
+	if (initOpenGL(hWnd) == -1) {
+		MessageBox(hWnd, L"Fail to load OpenGL loader", L"Fail", MB_OK);
+		
+		return -1;
+	}
+
+	// Main cycle
 	MSG msg = {};
-	/*while (GetMessage(&msg, NULL, 0, 0)) {
-		TranslateMessage(&msg);
-		DispatchMessageW(&msg);
-	}*/
-	while (msg.message != WM_QUIT) {
-		if (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
+	{   // here maybe need while with PeekMessageW
+		while (GetMessageW(&msg, NULL, 0, 0)) {
 			TranslateMessage(&msg);
 			DispatchMessageW(&msg);
 		}
-		else {
-
-		}
 	}
+
+	// do it in wndProc WM_DESTROY
+	// releasing contexts
+	/*wglDeleteContext(hPaintContext);
+	ReleaseDC(hWnd, hdc);*/
 
 	return (int)msg.wParam;
 }
 
 LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	switch (uMsg) {
-	/*case WM_SIZE:
-		InvalidateRect(hWnd, NULL, FALSE);
+	case WM_SIZE: {
+		int newWidth = LOWORD(lParam);
+		int newHeight = HIWORD(lParam);
+		if (newWidth > 0 && newHeight > 0 && hPaintContext != nullptr) {
+			glViewport(0, 0, newWidth, newHeight);
+		}
+		/*InvalidateRect(hWnd, NULL, FALSE);*/
 		break;
-	case WM_MOUSEMOVE:
+	}
+	/*case WM_MOUSEMOVE:
 		break;*/
 
 	case WM_DESTROY:
+		wglMakeCurrent(hdc, nullptr);
+		// releasing contexts
+		wglDeleteContext(hPaintContext);
+		ReleaseDC(hWnd, hdc);
 		PostQuitMessage(0);
 		break;
 
