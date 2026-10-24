@@ -1,8 +1,10 @@
 #include <glad/glad.h>
-#include <Windows.h>
+//#include <Windows.h>
 #include <dwmapi.h> // for dark mode
+#include "Input.h"
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "opengl32.lib")
+
 
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20
@@ -15,6 +17,8 @@ int winWidth = 1280;
 LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 HDC hdc = nullptr;
 HGLRC hPaintContext = nullptr;
+
+Input* hInput = nullptr;
 
 int initOpenGL(HWND hWnd) {
 	// get device context for initialization of paint context
@@ -43,6 +47,14 @@ int initOpenGL(HWND hWnd) {
 	}
 
 	return 0;
+}
+
+int initInput(HWND hWnd) {
+	if (hWnd) {
+		hInput = new Input(hWnd);
+		return 0;
+	}
+	return -1;
 }
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine, int nCmdShow) {
@@ -88,6 +100,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 		return -1;
 	}
 
+
 	// Main cycle
 	MSG msg = {};
 	{   // here maybe need while with PeekMessageW
@@ -107,17 +120,44 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
 LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	switch (uMsg) {
+	case WM_CREATE: {
+		initInput(hWnd);
+		break;
+	}
+
 	case WM_SIZE: {
 		int newWidth = LOWORD(lParam);
 		int newHeight = HIWORD(lParam);
 		if (newWidth > 0 && newHeight > 0 && hPaintContext != nullptr) {
 			glViewport(0, 0, newWidth, newHeight);
 		}
-		/*InvalidateRect(hWnd, NULL, FALSE);*/
+		InvalidateRect(hWnd, NULL, FALSE);
 		break;
 	}
-	/*case WM_MOUSEMOVE:
-		break;*/
+
+	case WM_SETCURSOR: {
+		
+	}
+
+	case WM_KEYDOWN: {
+		hInput->onKeyDown(wParam);
+		break;
+	}
+
+	case WM_KEYUP: {
+		hInput->onKeyUp(wParam);
+		break;
+	}
+
+	case WM_MOUSEMOVE: {
+		hInput->onMouseMove(wParam, lParam);
+		break;
+	}
+
+	case WM_MOUSEWHEEL: {
+		hInput->onMouseWheel(wParam);
+		break;
+	}
 
 	case WM_DESTROY:
 		wglMakeCurrent(hdc, nullptr);
