@@ -1,3 +1,21 @@
-*.vcxproj*
+# Папки сборки (мусор, который генерируется при компиляции)
 x64/
-black_hole/
+Debug/
+Release/
+build/
+
+# Настройки пользователя Visual Studio (у каждого свои, в Git не нужны)
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.sdf
+*.opensdf
+*.log
+
+# Скомпилированные файлы
+*.obj
+*.exe
+*.pdb
+*.ilk
