@@ -2,6 +2,8 @@
 //#include <Windows.h>
 #include <dwmapi.h> // for dark mode
 #include "Input.h"
+#include "ShaderProgram.h"
+#include "Quad.h"
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "opengl32.lib")
 
@@ -19,6 +21,8 @@ HDC hdc = nullptr;
 HGLRC hPaintContext = nullptr;
 
 Input* hInput = nullptr;
+ShaderProgram shader;
+Quad quad;
 
 int initOpenGL(HWND hWnd) {
 	// get device context for initialization of paint context
@@ -101,6 +105,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 		return -1;
 	}
 
+	// Инициализация рендера
+	if (!shader.compileFromFiles("shaders/quad.vert", "shaders/quad.frag")) {
+		MessageBox(hWnd, L"Failed to compile shaders", L"Error", MB_OK);
+		return -1;
+	}
+	quad.init();
+
 	// Main cycle
 	MSG msg = {};
 	{   // here maybe need while with PeekMessageW
@@ -114,6 +125,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				hInput->update(); // reset mouse deltas
 
 				// rendering is here
+				glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+				glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+				shader.use();
+				quad.draw();
+
+				SwapBuffers(hdc);
 			}
 		}
 	}
@@ -122,7 +140,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	// releasing contexts
 	/*wglDeleteContext(hPaintContext);
 	ReleaseDC(hWnd, hdc);*/
-
+	quad.destroy(); 
+	shader.destroy();
 	return (int)msg.wParam;
 }
 
