@@ -1,4 +1,4 @@
-#include "ShaderProgram.h"
+#include "Shader.h"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -15,7 +15,7 @@ static std::string readFile(const std::string& path) {
     return ss.str();
 }
 
-GLuint ShaderProgram::compileShader(const std::string& path, GLenum type) {
+GLuint Shader::compileShader(const std::string& path, GLenum type) {
     std::string source = readFile(path);
     const char* src = source.c_str();
 
@@ -34,7 +34,7 @@ GLuint ShaderProgram::compileShader(const std::string& path, GLenum type) {
     return shader;
 }
 
-bool ShaderProgram::compileFromFiles(const std::string& vertPath, const std::string& fragPath) {
+bool Shader::compileFromFiles(const std::string& vertPath, const std::string& fragPath) {
     GLuint vert = compileShader(vertPath, GL_VERTEX_SHADER);
     GLuint frag = compileShader(fragPath, GL_FRAGMENT_SHADER);
 
@@ -59,10 +59,18 @@ bool ShaderProgram::compileFromFiles(const std::string& vertPath, const std::str
     return success == GL_TRUE;
 }
 
-void ShaderProgram::use() const {
+void Shader::setMat4(const std::string& name, const glm::mat4& mat) {
+    glUniformMatrix4fv(glGetUniformLocation(program, name.c_str()), 1, GL_FALSE, glm::value_ptr(mat));
+}
+
+void Shader::setVec3(const std::string& name, const glm::vec3& value) {
+    glUniform3fv(glGetUniformLocation(program, name.c_str()), 1, glm::value_ptr(value));
+}
+
+void Shader::use() const {
     glUseProgram(program);
 }
 
-void ShaderProgram::destroy() {
+void Shader::destroy() {
     glDeleteProgram(program);
 }

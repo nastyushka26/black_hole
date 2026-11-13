@@ -2,8 +2,9 @@
 //#include <Windows.h>
 #include <dwmapi.h> // for dark mode
 #include "Input.h"
-#include "ShaderProgram.h"
+#include "Shader.h"
 #include "Quad.h"
+#include "Camera.h"
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "opengl32.lib")
 
@@ -21,8 +22,9 @@ HDC hdc = nullptr;
 HGLRC hPaintContext = nullptr;
 
 Input* hInput = nullptr;
-ShaderProgram shader;
+Shader shader;
 Quad quad;
+Camera camera;
 
 int initOpenGL(HWND hWnd) {
 	// get device context for initialization of paint context
@@ -125,10 +127,27 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				hInput->update(); // reset mouse deltas
 
 				// rendering is here
+
+				// 1. Обновляем камеру (передаем ввод)
+				// (Для этого метода нужен deltaTime, пока можем передать просто 0.016f, 
+				// но лучше сделать таймер, как обсуждали ранее)
+				camera.update(hInput, 0.016f);
+
+				// 2. Очищаем экран
+				glViewport(0, 0, winWidth, winHeight);
 				glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 				glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+				// 3. Считаем матрицы
+				glm::mat4 view = camera.getViewMatrix();
+				glm::mat4 proj = camera.getProjectionMatrix((float)winWidth / winHeight);
+				glm::mat4 invViewProj = glm::inverse(proj * view);
+
+				// 4. Передаем в шейдер и рисуем
 				shader.use();
+				shader.setMat4("u_invViewProj", invViewProj);
+				// shader.setVec3("u_cameraPos", camera.position); // Пока закомментируем, пока не добавили метод
+
 				quad.draw();
 
 				SwapBuffers(hdc);
