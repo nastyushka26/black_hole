@@ -51,7 +51,8 @@ int initOpenGL(HWND hWnd) {
 
 int initInput(HWND hWnd) {
 	if (hWnd) {
-		hInput = new Input(hWnd);
+		hInput = new Input();
+		hInput->init(hWnd);
 		return 0;
 	}
 	return -1;
@@ -93,20 +94,27 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
 	ShowWindow(hWnd, nCmdShow);
 	UpdateWindow(hWnd);
-
+	// initializtion of opengl context
 	if (initOpenGL(hWnd) == -1) {
 		MessageBox(hWnd, L"Fail to load OpenGL loader", L"Fail", MB_OK);
 		
 		return -1;
 	}
 
-
 	// Main cycle
 	MSG msg = {};
 	{   // here maybe need while with PeekMessageW
-		while (GetMessageW(&msg, NULL, 0, 0)) {
-			TranslateMessage(&msg);
-			DispatchMessageW(&msg);
+		while (msg.message != WM_QUIT) {
+			if (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
+				TranslateMessage(&msg);
+				DispatchMessageW(&msg);
+			}
+			else {
+				// no messages in queue - can paint
+				hInput->update(); // reset mouse deltas
+
+				// rendering is here
+			}
 		}
 	}
 
@@ -150,7 +158,7 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 	}
 
 	case WM_MOUSEMOVE: {
-		hInput->onMouseMove(wParam, lParam);
+		hInput->onMouseMove(lParam);
 		break;
 	}
 
@@ -158,6 +166,16 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		hInput->onMouseWheel(wParam);
 		break;
 	}
+
+	// return capturing of mouse when on window clicked
+	case WM_ACTIVATE:
+		if (LOWORD(wParam) == WA_INACTIVE) {
+			hInput->captureMouse(false);
+		}
+		else {
+			hInput->captureMouse(true); 
+		}
+		return 0;
 
 	case WM_DESTROY:
 		wglMakeCurrent(hdc, nullptr);
