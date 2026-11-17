@@ -111,12 +111,15 @@ python tools/luminet_reference.py docs/reference
 
 ```
 black_hole/
-├── main.cpp, Input.cpp/.h   окно WinAPI, контекст OpenGL, обработка ввода
-├── src/glad.c               загрузчик функций OpenGL
-├── include/glad, include/KHR заголовки glad и Khronos
-├── locales/                 тексты интерфейса, по файлу на язык (en — по умолчанию, ru)
-├── tools/                   вспомогательные скрипты (проверка локализации, эталонные изображения)
-├── docs/reference/          эталонные изображения для верификации
+├── shaders/                               шейдеры для рендер-ядра
+├── src/main.cpp, src/glad.c               точка входа, OpenGL-контекст, загрузчик функций OpenGL
+├── include/glad, include/KHR, include/glm заголовки glad и Khronos, glm для вычислений OpenGL
+├── src/platform/                          обработка ввода
+├── src/rendering/                         рендер-ядро
+├── src/simulation/                        блок симуляции (камера)
+├── locales/                               тексты интерфейса, по файлу на язык (en — по умолчанию, ru)
+├── tools/                                 вспомогательные скрипты (проверка локализации, эталонные изображения)
+├── docs/reference/                        эталонные изображения для верификации
 ├── black_hole.sln, black_hole.vcxproj  проект Visual Studio 2022
 └── README.md
 ```
