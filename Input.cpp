@@ -2,7 +2,11 @@
 
 void Input::init(HWND h) {
     hWnd = h;
-    GetCursorPos(&lastMousePos); // запоминаем начальную позицию
+    // Запоминаем позицию в клиентских координатах, а не экранных
+    POINT p;
+    GetCursorPos(&p);
+    ScreenToClient(hWnd, &p);
+    lastMousePos = p;
 }
 
 void Input::update() {
@@ -17,33 +21,40 @@ void Input::update() {
 }
 
 void Input::onMouseMove(LPARAM lParam) {
-    // LOWORD(lParam) contains the hit-test code. 
-        // HTCLIENT means the pointer is inside the client area.
-    //if (LOWORD(lParam) == HTCLIENT)
-    //{
-    //    // Hide the cursor by setting it to NULL
-    //    SetCursor(NULL);
-    //    return; /*TRUE*/; // Return TRUE to indicate we handled the message
-    //}
-    //if (!mouseCaptured) return;
+    OutputDebugStringA("WM_MOUSEMOVE пришел!\n");
+    char buf[64];
+    sprintf_s(buf, "captured: %d\n", mouseCaptured ? 1 : 0);
+    OutputDebugStringA(buf);
+    if (!mouseCaptured) return; // Если мышь не захвачена - игнорируем
 
-    // Извлекаем координаты X и Y из lParam
+    // Получаем координаты относительно клиентской области окна
     int x = LOWORD(lParam);
     int y = HIWORD(lParam);
 
-    // Считаем разницу с прошлым кадром
-    mouseDeltaX += static_cast<float>(x - lastMousePos.x);
-    mouseDeltaY += static_cast<float>(y - lastMousePos.y);
+    // Считаем разницу
+    float dx = static_cast<float>(x - lastMousePos.x);
+    float dy = static_cast<float>(y - lastMousePos.y);
 
-    // ВАЖНО: Чтобы курсор не уперся в край экрана, мы возвращаем его в центр окна
+    // Защита от первого кадра / телепорта
+    if (abs(dx) > 100 || abs(dy) > 100) {
+        dx = 0; dy = 0;
+    }
+
+    mouseDeltaX += dx;
+    mouseDeltaY += dy;
+
+    // Возвращаем курсор в центр
     RECT rect;
     GetClientRect(hWnd, &rect);
     POINT center = { (rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2 };
+
+    // Нам нужно передать координаты в экранные для SetCursorPos
     ClientToScreen(hWnd, &center);
     SetCursorPos(center.x, center.y);
 
-    // И обновляем lastMousePos на центр, так как мы только что туда телепортировали курсор
-    lastMousePos = center;
+    // И сохранить в lastMousePos КЛИЕНТСКИЕ координаты центра
+    lastMousePos.x = (rect.right - rect.left) / 2;
+    lastMousePos.y = (rect.bottom - rect.top) / 2;
 }
 
 void Input::captureMouse(bool capture) {
@@ -51,13 +62,17 @@ void Input::captureMouse(bool capture) {
         ShowCursor(FALSE);
         SetCapture(hWnd);
 
-        // Инициализируем центр
         RECT rect;
         GetClientRect(hWnd, &rect);
         POINT center = { (rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2 };
-        ClientToScreen(hWnd, &center);
-        SetCursorPos(center.x, center.y);
+
+        // lastMousePos должен хранить КЛИЕНТСКИЕ координаты
         lastMousePos = center;
+
+        // А SetCursorPos нужны ЭКРАННЫЕ координаты
+        POINT screenCenter = center;
+        ClientToScreen(hWnd, &screenCenter);
+        SetCursorPos(screenCenter.x, screenCenter.y);
     }
     else {
         ShowCursor(TRUE);
