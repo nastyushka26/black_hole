@@ -25,6 +25,7 @@ public:
 	void captureMouse(bool capture);
 	bool isKeyDown(int vk);
 	bool wasKeyPressed(int vk);
+	bool isMouseCaptured() const { return mouseCaptured; }
 
 private:
 	HWND hWnd = nullptr;

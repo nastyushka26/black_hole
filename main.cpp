@@ -115,12 +115,16 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	}
 	quad.init();
 
-	// ВАЖНО: Захватываем мышь ЗДЕСЬ, один раз при старте
-	hInput->captureMouse(true);
+	// МЕНЯЮ - ЗАХВАТ ТОЛЬКО ПО КЛИКУ НА ОКНО
+	/*hInput->captureMouse(true);*/
+
+	LARGE_INTEGER frequency, lastTime, currentTime;
+	QueryPerformanceFrequency(&frequency);
+	QueryPerformanceCounter(&lastTime);
 
 	// Main cycle
 	MSG msg = {};
-	auto lastTime = std::chrono::high_resolution_clock::now();
+	/*auto lastTime = std::chrono::high_resolution_clock::now();*/
 	{   // here maybe need while with PeekMessageW
 		while (msg.message != WM_QUIT) {
 			if (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
@@ -128,32 +132,38 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				DispatchMessageW(&msg);
 			}
 			else {
-				// no messages in queue - can paint
-				
-
 				// rendering is here
 
-				auto now = std::chrono::high_resolution_clock::now();
-				float dt = std::chrono::duration<float>(now - lastTime).count();
-				lastTime = now;
-				// 1. Обновляем камеру (передаем ввод)
-				// (Для этого метода нужен deltaTime, пока можем передать просто 0.016f, 
-				// но лучше сделать таймер, как обсуждали ранее)
-				// Временная диагностика
-				static int frameCounter = 0;
-				if (frameCounter++ % 60 == 0) { // раз в секунду (при 60 fps)
-					char buf[256];
-					sprintf_s(buf, "yaw: %.2f, pitch: %.2f, mouseDX: %.2f, mouseDY: %.2f\n",
-						camera.yaw, camera.pitch,
-						hInput->getMouseDeltaX(), hInput->getMouseDeltaY());
-					OutputDebugStringA(buf);
-				}
-				
-				camera.update(hInput, 0.016f);
+				// --- 1. Расчет времени кадра (DeltaTime) ---
+				/*QueryPerformanceCounter(&currentTime);
+				float deltaTime = static_cast<float>(currentTime.QuadPart - lastTime.QuadPart) / frequency.QuadPart;
+				lastTime = currentTime;*/
 
-				// 2. Очищаем экран
+				// Защита от скачков (например, при перетаскивании окна)
+				/*if (deltaTime > 0.1f) deltaTime = 0.1f;*/
+
+				// Вывод FPS в заголовок окна (раз в 30 кадров, чтобы не мигало)
+				/*static int frameCount = 0;
+				static float timeAccumulator = 0.0f;
+				timeAccumulator += deltaTime;
+				frameCount++;
+				if (timeAccumulator >= 0.5f) {
+					char title[128];
+					sprintf_s(title, "Black Hole modelling | FPS: %.1f", frameCount / timeAccumulator);
+					SetWindowTextA(hWnd, title);
+					frameCount = 0;
+					timeAccumulator = 0.0f;
+				}*/
+
+				// 1. Обновляем камеру (передаем ввод)
+				camera.update(hInput, 0.016f);
+				if (hInput->wasKeyPressed(VK_ESCAPE)) {
+					hInput->captureMouse(false); // Только отпускаем мышь, не закрываем окно!
+				}
+
+				// Рендер
 				glViewport(0, 0, winWidth, winHeight);
-				glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+				glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Черный фон для космоса
 				glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 				// 3. Считаем матрицы
@@ -165,7 +175,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				shader.use();
 				shader.setMat4("u_invViewProj", invViewProj);
 				shader.setVec3("u_cameraPos", camera.position);
-				//shader.setVec3("u_cameraPos", camera.position); // Пока закомментируем, пока не добавили метод
 
 				quad.draw();
 
@@ -191,6 +200,12 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		break;
 	}
 
+	case WM_LBUTTONDOWN: {
+		// При клике по окну — захватываем мышь
+		hInput->captureMouse(true);
+		return 0;
+	}
+
 	case WM_SIZE: {
 		int newWidth = LOWORD(lParam);
 		int newHeight = HIWORD(lParam);
@@ -207,8 +222,15 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 
 	case WM_SETCURSOR: {
 		if (LOWORD(lParam) == HTCLIENT) {
-			SetCursor(NULL);
-			return TRUE;
+			if (hInput->isMouseCaptured()) {
+				// Если мышь захвачена, прячем курсор
+				SetCursor(NULL);
+			}
+			else {
+				// Если мышь не захвачена, показываем стрелку
+				SetCursor(LoadCursor(NULL, IDC_ARROW));
+			}
+			return TRUE; // Говорим Windows, что мы сами обработали курсор
 		}
 		break;
 	}
@@ -238,9 +260,6 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		if (LOWORD(wParam) == WA_INACTIVE) {
 			hInput->captureMouse(false);
 		}
-		/*else {
-			hInput->captureMouse(true); 
-		}*/
 		return 0;
 
 	case WM_DESTROY:

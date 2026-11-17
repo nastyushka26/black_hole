@@ -59,24 +59,31 @@ void Input::onMouseMove(LPARAM lParam) {
 
 void Input::captureMouse(bool capture) {
     if (capture) {
-        ShowCursor(FALSE);
+        // Прячем курсор
+        while (ShowCursor(FALSE) >= 0) {}
+
+        // Захватываем мышь
         SetCapture(hWnd);
 
+        // Ставим курсор в центр окна
         RECT rect;
         GetClientRect(hWnd, &rect);
         POINT center = { (rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2 };
+        ClientToScreen(hWnd, &center);
+        SetCursorPos(center.x, center.y);
 
-        // lastMousePos должен хранить КЛИЕНТСКИЕ координаты
+        // Запоминаем позицию (экранные координаты)
         lastMousePos = center;
-
-        // А SetCursorPos нужны ЭКРАННЫЕ координаты
-        POINT screenCenter = center;
-        ClientToScreen(hWnd, &screenCenter);
-        SetCursorPos(screenCenter.x, screenCenter.y);
     }
     else {
-        ShowCursor(TRUE);
+        // Показываем курсор
+        while (ShowCursor(TRUE) < 0) {}
+
+        // Отпускаем мышь
         ReleaseCapture();
+
+        // Принудительно ставим стандартную стрелку, чтобы Windows не "забыла" про курсор
+        SetCursor(LoadCursor(NULL, IDC_ARROW));
     }
     mouseCaptured = capture;
 }
