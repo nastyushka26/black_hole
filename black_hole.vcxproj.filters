@@ -13,27 +13,48 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Исходные файлы\rendering">
+      <UniqueIdentifier>{2a64bddb-75f7-47b6-beb4-36343a36e899}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\simulation">
+      <UniqueIdentifier>{d0a1998c-22e4-417f-9003-7298d9da9745}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\platform">
+      <UniqueIdentifier>{717d9a3e-57a2-4f23-abe0-8a768ec33cfa}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Input.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
-    <ClCompile Include="main.cpp">
-      <Filter>Исходные файлы</Filter>
-    </ClCompile>
     <ClCompile Include="src\glad.c">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
-    <ClCompile Include="Camera.cpp">
+    <ClCompile Include="src\rendering\Quad.cpp">
+      <Filter>Исходные файлы\rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rendering\Shader.cpp">
+      <Filter>Исходные файлы\rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="src\simulation\Camera.cpp">
+      <Filter>Исходные файлы\simulation</Filter>
+    </ClCompile>
+    <ClCompile Include="src\platform\Input.cpp">
+      <Filter>Исходные файлы\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Input.h">
-      <Filter>Файлы заголовков</Filter>
+    <ClInclude Include="src\rendering\Quad.h">
+      <Filter>Исходные файлы\rendering</Filter>
     </ClInclude>
-    <ClInclude Include="Camera.h">
-      <Filter>Файлы заголовков</Filter>
+    <ClInclude Include="src\rendering\Shader.h">
+      <Filter>Исходные файлы\rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="src\simulation\Camera.h">
+      <Filter>Исходные файлы\simulation</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform\Input.h">
+      <Filter>Исходные файлы\platform</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
