@@ -60,11 +60,21 @@ bool Shader::compileFromFiles(const std::string& vertPath, const std::string& fr
 }
 
 void Shader::setMat4(const std::string& name, const glm::mat4& mat) {
-    glUniformMatrix4fv(glGetUniformLocation(program, name.c_str()), 1, GL_FALSE, glm::value_ptr(mat));
+    GLint loc = glGetUniformLocation(program, name.c_str());
+    if (loc == -1) {
+        std::cerr << "WARNING: uniform not found: " << name << std::endl;
+        return;
+    }
+    glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(mat));
 }
 
 void Shader::setVec3(const std::string& name, const glm::vec3& value) {
-    glUniform3fv(glGetUniformLocation(program, name.c_str()), 1, glm::value_ptr(value));
+    GLint loc = glGetUniformLocation(program, name.c_str());
+    if (loc == -1) {
+        std::cerr << "WARNING: uniform not found: " << name << std::endl;
+        return;
+    }
+    glUniform3fv(loc, 1, glm::value_ptr(value));
 }
 
 void Shader::use() const {

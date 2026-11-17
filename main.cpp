@@ -1,6 +1,7 @@
 #include <glad/glad.h>
 //#include <Windows.h>
 #include <dwmapi.h> // for dark mode
+#include <chrono>
 #include "Input.h"
 #include "Shader.h"
 #include "Quad.h"
@@ -114,8 +115,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	}
 	quad.init();
 
+	// ВАЖНО: Захватываем мышь ЗДЕСЬ, один раз при старте
+	hInput->captureMouse(true);
+
 	// Main cycle
 	MSG msg = {};
+	auto lastTime = std::chrono::high_resolution_clock::now();
 	{   // here maybe need while with PeekMessageW
 		while (msg.message != WM_QUIT) {
 			if (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
@@ -124,13 +129,26 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 			}
 			else {
 				// no messages in queue - can paint
-				hInput->update(); // reset mouse deltas
+				
 
 				// rendering is here
 
+				auto now = std::chrono::high_resolution_clock::now();
+				float dt = std::chrono::duration<float>(now - lastTime).count();
+				lastTime = now;
 				// 1. Обновляем камеру (передаем ввод)
 				// (Для этого метода нужен deltaTime, пока можем передать просто 0.016f, 
 				// но лучше сделать таймер, как обсуждали ранее)
+				// Временная диагностика
+				static int frameCounter = 0;
+				if (frameCounter++ % 60 == 0) { // раз в секунду (при 60 fps)
+					char buf[256];
+					sprintf_s(buf, "yaw: %.2f, pitch: %.2f, mouseDX: %.2f, mouseDY: %.2f\n",
+						camera.yaw, camera.pitch,
+						hInput->getMouseDeltaX(), hInput->getMouseDeltaY());
+					OutputDebugStringA(buf);
+				}
+				
 				camera.update(hInput, 0.016f);
 
 				// 2. Очищаем экран
@@ -146,11 +164,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				// 4. Передаем в шейдер и рисуем
 				shader.use();
 				shader.setMat4("u_invViewProj", invViewProj);
-				// shader.setVec3("u_cameraPos", camera.position); // Пока закомментируем, пока не добавили метод
+				shader.setVec3("u_cameraPos", camera.position);
+				//shader.setVec3("u_cameraPos", camera.position); // Пока закомментируем, пока не добавили метод
 
 				quad.draw();
 
 				SwapBuffers(hdc);
+				hInput->update(); // reset mouse deltas
 			}
 		}
 	}
@@ -175,14 +195,22 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		int newWidth = LOWORD(lParam);
 		int newHeight = HIWORD(lParam);
 		if (newWidth > 0 && newHeight > 0 && hPaintContext != nullptr) {
-			glViewport(0, 0, newWidth, newHeight);
+			winHeight = newHeight;
+			winWidth = newWidth;
+			if (hPaintContext) {
+				glViewport(0, 0, newWidth, newHeight);
+			}
 		}
-		InvalidateRect(hWnd, NULL, FALSE);
+		/*InvalidateRect(hWnd, NULL, FALSE);*/
 		break;
 	}
 
 	case WM_SETCURSOR: {
-		
+		if (LOWORD(lParam) == HTCLIENT) {
+			SetCursor(NULL);
+			return TRUE;
+		}
+		break;
 	}
 
 	case WM_KEYDOWN: {
@@ -210,9 +238,9 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 		if (LOWORD(wParam) == WA_INACTIVE) {
 			hInput->captureMouse(false);
 		}
-		else {
+		/*else {
 			hInput->captureMouse(true); 
-		}
+		}*/
 		return 0;
 
 	case WM_DESTROY:
