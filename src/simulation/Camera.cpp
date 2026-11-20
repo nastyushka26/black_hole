@@ -54,7 +54,7 @@ void Camera::update(Input* input, float deltaTime) {
 
         // —корость падени€. „ем меньше, тем медленнее засасывает.
         // ћожно сделать зависимость от рассто€ни€: чем ближе, тем быстрее.
-        float fallSpeed = 1.5f;
+        float fallSpeed = 0.1f;
 
         // ≈сли мы уже пролетели горизонт, можно ускорить или замедлить
         // if (distToCenter < rs) fallSpeed *= 2.0f;

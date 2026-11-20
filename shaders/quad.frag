@@ -41,6 +41,7 @@ void main() {
         vec3 toCenter = -normalize(u_cameraPos);
         // 1.0 — мы на горизонте (все нормально), 0.0 — мы в центре (все в точку)
         float squeeze = clamp(u_cameraDistToCenter / u_rs, 0.0, 1.0);
+        squeeze = squeeze * squeeze; // чтобы более плавно сжатие пространства отталяющегося происходило
         // Плавно смешиваем нормальный луч с лучом в центр
         rayDir = normalize(mix(toCenter, rayDir, squeeze));
     }
