@@ -68,6 +68,12 @@ void Shader::setMat4(const std::string& name, const glm::mat4& mat) {
     glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(mat));
 }
 
+void Shader::setFloat(const std::string& name, float value) {
+    GLint loc = glGetUniformLocation(program, name.c_str());
+    if (loc == -1) { std::cerr << "WARNING: uniform not found: " << name << std::endl; return; }
+    glUniform1f(loc, value);
+}
+
 void Shader::setVec3(const std::string& name, const glm::vec3& value) {
     GLint loc = glGetUniformLocation(program, name.c_str());
     if (loc == -1) {

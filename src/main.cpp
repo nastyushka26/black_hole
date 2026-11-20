@@ -175,6 +175,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				shader.use();
 				shader.setMat4("u_invViewProj", invViewProj);
 				shader.setVec3("u_cameraPos", camera.position);
+				// Передаем расстояние до центра (для эффекта сжатия)
+				shader.setFloat("u_cameraDistToCenter", glm::length(camera.position));
+				shader.setFloat("u_rs", camera.rs); // Передаем радиус Шварцшильда
 
 				quad.draw();
 
