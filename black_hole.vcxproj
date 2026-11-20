@@ -32,6 +32,10 @@
     <ClInclude Include="src\rendering\Shader.h" />
     <ClInclude Include="src\simulation\Camera.h" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="shaders\quad.frag" />
+    <None Include="shaders\quad.vert" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>

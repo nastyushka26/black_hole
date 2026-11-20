@@ -22,6 +22,9 @@
     <Filter Include="Исходные файлы\platform">
       <UniqueIdentifier>{717d9a3e-57a2-4f23-abe0-8a768ec33cfa}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Исходные файлы\shaders">
+      <UniqueIdentifier>{52268bb3-2ef1-4d3e-ba02-5f8a9de59021}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\glad.c">
@@ -56,5 +59,13 @@
     <ClInclude Include="src\platform\Input.h">
       <Filter>Исходные файлы\platform</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="shaders\quad.frag">
+      <Filter>Исходные файлы\shaders</Filter>
+    </None>
+    <None Include="shaders\quad.vert">
+      <Filter>Исходные файлы\shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>
