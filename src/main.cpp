@@ -135,15 +135,15 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				// rendering is here
 
 				// --- 1. Расчет времени кадра (DeltaTime) ---
-				/*QueryPerformanceCounter(&currentTime);
+				QueryPerformanceCounter(&currentTime);
 				float deltaTime = static_cast<float>(currentTime.QuadPart - lastTime.QuadPart) / frequency.QuadPart;
-				lastTime = currentTime;*/
+				lastTime = currentTime;
 
 				// Защита от скачков (например, при перетаскивании окна)
-				/*if (deltaTime > 0.1f) deltaTime = 0.1f;*/
+				if (deltaTime > 0.1f) deltaTime = 0.1f;
 
 				// Вывод FPS в заголовок окна (раз в 30 кадров, чтобы не мигало)
-				/*static int frameCount = 0;
+				static int frameCount = 0;
 				static float timeAccumulator = 0.0f;
 				timeAccumulator += deltaTime;
 				frameCount++;
@@ -153,7 +153,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 					SetWindowTextA(hWnd, title);
 					frameCount = 0;
 					timeAccumulator = 0.0f;
-				}*/
+				}
 
 				// 1. Обновляем камеру (передаем ввод)
 				camera.update(hInput, 0.016f);
