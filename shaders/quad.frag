@@ -5,8 +5,8 @@ out vec4 fragColor;
 
 uniform mat4 u_invViewProj;
 uniform vec3 u_cameraPos;
-uniform float u_cameraDistToCenter; // <-- Новое
-uniform float u_rs;                 // <-- Новое
+uniform float u_cameraDistToCenter;
+uniform float u_rs;
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -36,45 +36,25 @@ void main() {
     vec4 world = u_invViewProj * clip;
     vec3 rayDir = normalize(world.xyz / world.w - u_cameraPos);
 
-    // 2. ЭФФЕКТ СФЕРИЧЕСКОГО СЖАТИЯ (когда мы внутри горизонта событий)
+    // 2. ЭФФЕКТ СЖАТИЯ (из Дня 2)
     if (u_cameraDistToCenter < u_rs) {
-        // Направление строго на центр черной дыры
         vec3 toCenter = -normalize(u_cameraPos);
-        
-        // Рассчитываем, насколько сильно всё сжалось
-        // 1.0 — мы только что пересекли горизонт
-        // 0.0 — мы в сингулярности (полная темнота)
         float squeeze = clamp(u_cameraDistToCenter / u_rs, 0.0, 1.0);
+        squeeze = smoothstep(0.0, 1.0, squeeze); 
         
-        // КРИВАЯ СЖАТИЯ: 
-        // Здесь можно менять степень, чтобы регулировать плавность (например, pow(squeeze, 2.0))
-        squeeze = smoothstep(0.0, 1.0, squeeze); // Сделаем сжатие плавным
-        
-        // Мы хотим, чтобы звезды собирались в "шарик" прямо перед нами
-        // Для этого мы не просто смешиваем с toCenter, а концентрируем лучи вокруг него.
-        
-        // Вектор, перпендикулярный направлению к центру (чтобы создавать "радиус" шарика)
         vec3 right = normalize(cross(toCenter, vec3(0.0, 1.0, 0.0)));
         vec3 up = normalize(cross(right, toCenter));
-        
-        // Берем исходное направление луча, но проецируем его на плоскость, 
-        // перпендикулярную toCenter, чтобы получить его отклонение от центра
         vec3 originalOffset = rayDir - dot(rayDir, toCenter) * toCenter;
         
-        // Умножаем это отклонение на squeeze. Чем ближе к нулю, тем меньше отклонение.
-        // В итоге все лучи сходятся в одну точку (toCenter).
-        // Коэффициент 5.0 делает "шарик" больше на старте. Можете его менять.
         rayDir = normalize(toCenter + originalOffset * squeeze * 5.0);
         
-        // Дополнительно: если мы очень близко к центру (меньше 20% радиуса), 
-        // можно принудительно сделать всё черным.
         if (squeeze < 0.2) {
             fragColor = vec4(0.0, 0.0, 0.0, 1.0);
             return;
         }
     }
 
-    // 3. Параметры ЧД
+    // 3. Параметры
     float rs = u_rs;
     vec3 pos = u_cameraPos;
     vec3 dir = rayDir;
@@ -83,6 +63,8 @@ void main() {
     float h2 = dot(h_vec, h_vec);
 
     bool hitHorizon = false;
+    bool hitDisk = false;
+    vec4 diskColor = vec4(0.0);
 
     // 4. Цикл интегрирования
     for (int i = 0; i < 200; i++) {
@@ -92,28 +74,70 @@ void main() {
             hitHorizon = true;
             break;
         }
+        if (r > 50.0) break; 
         
-        if (r > 50.0) break; // Луч улетел далеко
-        
+        // --- ПРОВЕРКА ПЕРЕСЕЧЕНИЯ С ДИСКОМ ---
+        // Если луч пересек плоскость y = 0 (сверху вниз или снизу вверх)
+        // Мы проверяем знак Y на текущем и следующем шаге.
         float dt = 0.1; 
         vec3 accel = -1.5 * rs * h2 * pos / pow(r, 5.0);
         
-        dir += accel * dt;
-        pos += dir * dt;
-    }
-
-    // 5. Определяем цвет
-    if (hitHorizon) {
-        fragColor = vec4(0.0, 0.0, 0.0, 1.0); // Черная тень
-    } else {
-        // Если мы внутри горизонта, то звезды должны померкнуть (сжаться в точку)
-        float fade = 1.0;
-        if (u_cameraDistToCenter < u_rs) {
-            // Чем ближе к центру, тем темнее становятся звезды
-            fade = clamp(u_cameraDistToCenter / u_rs, 0.0, 1.0);
+        // Предсказываем следующую позицию
+        vec3 nextPos = pos + dir * dt;
+        
+        // Если знаки Y разные (пересекли плоскость)
+        if (sign(pos.y) != sign(nextPos.y) && abs(pos.y) > 0.001) {
+            // Находим точку пересечения (интерполяция)
+            float t = -pos.y / (nextPos.y - pos.y);
+            vec3 hitPoint = mix(pos, nextPos, t);
+            
+            // Расстояние от центра до точки пересечения
+            float distToCenter = length(hitPoint.xz); // x и z, так как y=0
+            
+            // Если точка лежит в пределах диска (от 3.0 до 15.0)
+            if (distToCenter > rs * 3.0 && distToCenter < rs * 15.0) {
+                hitDisk = true;
+                
+                // --- РАСКРАСКА ДИСКА ---
+                // Нормализуем расстояние для градиента (0.0 у внутреннего края, 1.0 у внешнего)
+                float normDist = (distToCenter - rs * 3.0) / (rs * 15.0 - rs * 3.0);
+                
+                // Цвет: горячий белый/голубой в центре, холодный оранжевый/красный снаружи
+                vec3 hotColor = vec3(1.0, 0.9, 0.7); // Бело-желтый
+                vec3 coldColor = vec3(1.0, 0.3, 0.0); // Оранжево-красный
+                vec3 color = mix(hotColor, coldColor, normDist);
+                
+                // Эффект Доплера (ярче с одной стороны)
+                // Упрощенно: смотрим на угол между нормалью диска и лучом
+                // Диск вращается, одна сторона к нам, другая от нас.
+                // Вектор скорости на диске (по окружности)
+                vec3 velocityDir = normalize(cross(vec3(0.0, 1.0, 0.0), hitPoint));
+                // Насколько луч сонаправлен с движением
+                float doppler = dot(velocityDir, dir);
+                // Делаем ярче ту сторону, которая к нам движется
+                float brightness = 1.0 + doppler * 0.5; 
+                
+                diskColor = vec4(color * brightness, 1.0);
+                break; // Дальше не летим, мы попали в диск
+            }
         }
         
-        vec3 starCol = getStarColor(normalize(dir));
-        fragColor = vec4(starCol * fade, 1.0);
+        // Обновляем позицию и направление (продолжаем полет)
+        dir += accel * dt;
+        pos = nextPos;
+    }
+
+    // 5. Финальный цвет
+    if (hitDisk) {
+        fragColor = diskColor; // Если попали в диск - рисуем его
+    } else if (hitHorizon) {
+        fragColor = vec4(0.0, 0.0, 0.0, 1.0); // Тень ЧД
+    } else {
+        // Звезды
+        float fade = 1.0;
+        if (u_cameraDistToCenter < u_rs) {
+            fade = clamp(u_cameraDistToCenter / u_rs, 0.0, 1.0);
+        }
+        fragColor = vec4(getStarColor(normalize(dir)) * fade, 1.0);
     }
 }

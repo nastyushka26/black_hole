@@ -1,0 +1,191 @@
+{
+  "_meta": {
+    "code": "en",
+    "name": "English",
+    "native_name": "English",
+    "schema_version": 1,
+    "fallback": null,
+    "authors": ["Yasko P.A."]
+  },
+
+  "common": {
+    "app_name": "Black Hole Visualization",
+    "app_code": "BH-Schwarzschild",
+    "btn_back": "Back",
+    "btn_ok": "OK",
+    "btn_cancel": "Cancel",
+    "btn_exit": "Exit",
+    "btn_restart": "Restart",
+    "on": "On",
+    "off": "Off",
+    "unit_km": "km",
+    "unit_au": "AU",
+    "unit_rs": "rs",
+    "unit_s": "s",
+    "unit_min": "min"
+  },
+
+  "welcome": {
+    "title": "Black Hole Visualization",
+    "subtitle": "A first-person journey to a black hole",
+    "description": "You are floating in open space in front of a supermassive black hole 100 million times heavier than the Sun. Look around with the mouse and fly closer with WASD or the arrow keys. Everything you see — the black shadow, the glowing accretion disk and the distorted stars — is calculated in real time by tracing light rays through curved spacetime.",
+    "note": "An educational visualization of a non-rotating (Schwarzschild) black hole. It is not a scientific simulator.",
+    "language_label": "Language",
+    "btn_start": "Start",
+    "btn_help": "Help",
+    "btn_settings": "Settings",
+    "btn_exit": "Exit",
+    "version": "Version {version}"
+  },
+
+  "help": {
+    "title": "Help",
+    "tabs": {
+      "model": "What you see",
+      "controls": "Controls",
+      "approach": "Approach mode",
+      "glossary": "Glossary",
+      "sources": "Sources"
+    },
+
+    "model": {
+      "title": "What you see",
+      "paragraphs": [
+        "The black hole in this program does not rotate and has a fixed mass of 100 million solar masses. Its event horizon has a radius of about 295 million km (about 2 AU — twice the distance from the Earth to the Sun). Nothing, not even light, can come back from inside this sphere.",
+        "The black disk in the centre is the shadow. It is about 2.6 times larger than the horizon itself, because gravity bends light and makes the black hole look bigger than it is.",
+        "The glowing ring around it is the accretion disk — hot gas spiralling into the black hole. It stretches from 3 to 20 horizon radii (about 6 to 39 AU) and is tilted 85° to your line of sight, so you see it almost edge-on.",
+        "Look above and below the shadow: the bright arc there is the far side of the disk, which is actually hidden behind the black hole. Gravity bends its light around the black hole towards you. This effect is called gravitational lensing.",
+        "One side of the disk is brighter than the other. The gas moves at a large fraction of the speed of light: the side moving towards you looks brighter and bluer, the side moving away looks dimmer and redder. Light from close to the horizon also loses energy on its way out (gravitational redshift).",
+        "Stars near the edge of the shadow are shifted, doubled and stretched into arcs. Stars far from the black hole look normal."
+      ]
+    },
+
+    "assumptions": {
+      "title": "Simplifications",
+      "items": [
+        "The black hole does not rotate (Schwarzschild model).",
+        "The disk is infinitely thin; the motion of the gas is not simulated.",
+        "Your flight is controlled by the keys. It is not a real free fall: when you release the keys, you stop.",
+        "You start at a distance of 100 horizon radii (about 197 AU).",
+        "Distances are shown in kilometres, astronomical units (AU) and horizon radii (rs)."
+      ]
+    },
+
+    "controls": {
+      "title": "Controls",
+      "items": [
+        { "keys": "Mouse", "action": "Look around" },
+        { "keys": "W / ↑", "action": "Move towards the black hole" },
+        { "keys": "S / ↓", "action": "Move away from the black hole" },
+        { "keys": "A / D or ← / →", "action": "Move sideways" },
+        { "keys": "Release the keys", "action": "Stop and stay in place" },
+        { "keys": "H", "action": "Show or hide the information panel (HUD)" },
+        { "keys": "Esc", "action": "Pause, release the mouse cursor, open the menu" }
+      ]
+    },
+
+    "approach": {
+      "title": "Approach mode",
+      "paragraphs": [
+        "Approach mode shows what happens to time and space as you get closer to the black hole. Turn it on in the pause menu or in the settings.",
+        "Two clocks appear in the information panel: your own time τ and the time t of a distant observer. The closer you are to the horizon, the faster t runs compared with τ: dt/dτ = 1/√(1 − rs/r). Your own clock always ticks normally.",
+        "Nothing special happens to your view when you cross the event horizon — this is how it is in reality. The program only tells you about it with a message. From this moment the movement keys stop working: nothing can escape the horizon, so you are drawn to the centre. You can still look around with the mouse.",
+        "Near the singularity tidal forces grow very fast and stretch everything along the direction to the centre and squeeze it sideways. This is called spaghettification. If the effect is uncomfortable, you can reduce or turn it off in the settings."
+      ]
+    },
+
+    "time_compression": {
+      "title": "Why the fall takes 90 seconds",
+      "paragraphs": [
+        "For this black hole the real fall from the horizon to the singularity would take at most about 26 minutes of your own time. To keep the demonstration short, it is compressed to about 90 seconds: 60 seconds from the horizon to half of its radius, and 30 seconds for the rest of the way.",
+        "In the final part time is additionally slowed down 10 times so that you can see the end. This is a visual effect, not physics."
+      ]
+    },
+
+    "glossary": {
+      "title": "Glossary",
+      "terms": [
+        { "term": "Black hole", "definition": "A region of space where gravity is so strong that nothing, not even light, can escape." },
+        { "term": "Event horizon", "definition": "The boundary of a black hole. Signals from inside it never reach a distant observer. A falling observer feels nothing special when crossing it." },
+        { "term": "Schwarzschild radius (rs)", "definition": "The radius of the event horizon of a non-rotating black hole: rs = 2GM/c². Here it is about 295 million km." },
+        { "term": "Photon sphere", "definition": "The sphere at 1.5 rs where light can travel in circles around the black hole." },
+        { "term": "ISCO", "definition": "Innermost stable circular orbit, 3 rs. Closer than this, matter cannot orbit and falls in. The inner edge of the disk is here." },
+        { "term": "Shadow", "definition": "The dark area in the sky that the black hole blocks. Its radius is about 2.6 rs because light is bent." },
+        { "term": "Accretion disk", "definition": "A disk of hot gas spiralling into the black hole and glowing." },
+        { "term": "Gravitational lensing", "definition": "Bending of light by gravity. It distorts, multiplies and bends images — for example, it shows the far side of the disk as an arc above and below the black hole." },
+        { "term": "Gravitational redshift", "definition": "Light loses energy when it climbs out of a strong gravitational field, so it becomes redder and dimmer." },
+        { "term": "Doppler effect", "definition": "Light from gas moving towards you looks brighter and bluer; from gas moving away — dimmer and redder." },
+        { "term": "Time dilation", "definition": "Clocks closer to the black hole run slower than clocks far away: dτ/dt = √(1 − rs/r)." },
+        { "term": "Proper time (τ)", "definition": "The time on your own clock, which moves together with you." },
+        { "term": "Coordinate time (t)", "definition": "The time on the clock of a distant observer at rest." },
+        { "term": "Spaghettification", "definition": "Stretching of a body along the direction to the black hole and squeezing it sideways by tidal forces near the singularity." },
+        { "term": "Singularity", "definition": "The centre of the black hole, where the curvature of spacetime formally becomes infinite." },
+        { "term": "Ray tracing", "definition": "A method of drawing the picture: for every pixel the program calculates the curved path of a light ray back from the camera." }
+      ]
+    },
+
+    "sources": {
+      "title": "Sources",
+      "items": [
+        "Luminet J.-P. Image of a spherical black hole with thin accretion disk // Astronomy & Astrophysics. 1979. Vol. 75. P. 228–235.",
+        "Misner C., Thorne K., Wheeler J. Gravitation. 1973.",
+        "Chandrasekhar S. The Mathematical Theory of Black Holes. Oxford University Press, 1983.",
+        "Shakura N. I., Sunyaev R. A. Black holes in binary systems. Observational appearance // Astronomy & Astrophysics. 1973. Vol. 24. P. 337–355.",
+        "NASA Goddard Media Studios. Black Hole Accretion Disk Visualization. https://svs.gsfc.nasa.gov/",
+        "The Event Horizon Telescope Collaboration. First M87 Event Horizon Telescope Results. I. The Shadow of the Supermassive Black Hole // ApJ Letters. 2019. Vol. 875. L1."
+      ]
+    }
+  },
+
+  "main": {
+    "first_hint": "Move the mouse to look around · W/S or ↑/↓ — closer / away · A/D or ←/→ — sideways · H — info panel · Esc — menu",
+    "hud": {
+      "title": "Information",
+      "distance": "Distance",
+      "distance_value": "{rs} rs · {au} AU · {km} km",
+      "rs": "Horizon radius rs",
+      "rph": "Photon sphere rph",
+      "risco": "Disk inner edge rISCO",
+      "shadow": "Shadow radius",
+      "dilation": "Time dilation √(1 − rs/r)",
+      "proper_time": "Your time τ",
+      "coordinate_time": "Distant time t",
+      "time_ratio": "dt/dτ",
+      "fps": "FPS",
+      "approach_on": "Approach mode: on",
+      "controls_locked": "Movement keys disabled"
+    },
+    "pause": {
+      "title": "Paused",
+      "btn_resume": "Resume",
+      "btn_help": "Help",
+      "btn_settings": "Settings",
+      "btn_approach_on": "Turn on approach mode",
+      "btn_approach_off": "Turn off approach mode",
+      "btn_main_menu": "Main menu",
+      "btn_exit": "Exit"
+    }
+  },
+
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "mouse_sensitivity": "Mouse sensitivity",
+    "invert_y": "Invert vertical axis",
+    "hud": "Show information panel (HUD)",
+    "stretch_effects": "Stretching effects (spaghettification)",
+    "stretch_full": "Full",
+    "stretch_reduced": "Reduced",
+    "stretch_off": "Off",
+    "approach_mode": "Approach mode",
+    "btn_reset": "Reset to defaults",
+    "saved": "Settings are saved automatically"
+  },
+
+  "messages": {
+    "I_HORIZON_CROSSED": "You have crossed the event horizon",
+    "I_SIMULATION_COMPLETE": "Simulation complete. You have reached the singularity",
+    "W_LOW_FPS": "Low performance. Reducing the resolution is recommended",
+    "E_GENERIC": "An error has occurred. Please restart the application"
+  }
+}
