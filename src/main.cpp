@@ -6,6 +6,7 @@
 #include "Shader.h"
 #include "Quad.h"
 #include "Camera.h"
+#include <algorithm>
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "opengl32.lib")
 
@@ -155,8 +156,36 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 					timeAccumulator = 0.0f;
 				}*/
 
+				
+
+
+				QueryPerformanceCounter(&currentTime);
+				float deltaTime = static_cast<float>(
+					currentTime.QuadPart - lastTime.QuadPart
+					) / static_cast<float>(frequency.QuadPart);
+				lastTime = currentTime;
+				deltaTime = std::clamp(deltaTime, 0.001f, 0.05f);
+
+				// HUD в заголовке окна
+				static float hudTimer = 0.0f;
+				hudTimer += deltaTime;
+				if (hudTimer > 0.1f) { // обновляем 10 раз в секунду
+					char title[256];
+					float dist = glm::length(camera.position);
+
+					// Координатное время (t) - для демонстрации замедления
+					// В реальности оно зависит от r, но мы покажем просто время с начала
+					static float coordTime = 0.0f;
+					if (camera.isFalling) coordTime += deltaTime;
+
+					sprintf_s(title, "Black Hole | r = %.2f rs | FPS: %.1f | t = %.1f s",
+						dist, 1.0f / deltaTime, coordTime);
+					SetWindowTextA(hWnd, title);
+					hudTimer = 0.0f;
+				}
+
 				// 1. Обновляем камеру (передаем ввод)
-				camera.update(hInput, 0.016f);
+				camera.update(hInput, deltaTime);
 				if (hInput->wasKeyPressed(VK_ESCAPE)) {
 					hInput->captureMouse(false); // Только отпускаем мышь, не закрываем окно!
 				}
@@ -170,6 +199,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				glm::mat4 view = camera.getViewMatrix();
 				glm::mat4 proj = camera.getProjectionMatrix((float)winWidth / winHeight);
 				glm::mat4 invViewProj = glm::inverse(proj * view);
+
+				static int debugCounter = 0;
+				if (debugCounter++ % 60 == 0) {
+					char buf[128];
+					sprintf_s(buf, "Camera dist: %.2f\n", glm::length(camera.position));
+					OutputDebugStringA(buf);
+				}
 
 				// 4. Передаем в шейдер и рисуем
 				shader.use();

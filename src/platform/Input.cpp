@@ -21,11 +21,12 @@ void Input::update() {
 }
 
 void Input::onMouseMove(LPARAM lParam) {
-    OutputDebugStringA("WM_MOUSEMOVE пришел!\n");
+    /*OutputDebugStringA("WM_MOUSEMOVE пришел!\n");
     char buf[64];
     sprintf_s(buf, "captured: %d\n", mouseCaptured ? 1 : 0);
-    OutputDebugStringA(buf);
-    if (!mouseCaptured) return; // ≈сли мышь не захвачена - игнорируем
+    OutputDebugStringA(buf);*/
+    if (!mouseCaptured) 
+        return; // ≈сли мышь не захвачена - игнорируем
 
     // ѕолучаем координаты относительно клиентской области окна
     int x = LOWORD(lParam);
