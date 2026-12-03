@@ -25,6 +25,7 @@
     <ClCompile Include="src\rendering\Quad.cpp" />
     <ClCompile Include="src\rendering\Shader.cpp" />
     <ClCompile Include="src\simulation\Camera.cpp" />
+    <ClCompile Include="src\ui.cpp" />
     <ClCompile Include="src\ui\imgui\imgui.cpp" />
     <ClCompile Include="src\ui\imgui\imgui_draw.cpp" />
     <ClCompile Include="src\ui\imgui\imgui_impl_opengl3.cpp" />
@@ -37,6 +38,7 @@
     <ClInclude Include="src\rendering\Quad.h" />
     <ClInclude Include="src\rendering\Shader.h" />
     <ClInclude Include="src\simulation\Camera.h" />
+    <ClInclude Include="src\ui.h" />
     <ClInclude Include="src\ui\imgui\imconfig.h" />
     <ClInclude Include="src\ui\imgui\imgui.h" />
     <ClInclude Include="src\ui\imgui\imgui_impl_opengl3.h" />
@@ -52,7 +54,7 @@
     <None Include="shaders\quad.vert" />
   </ItemGroup>
   <ItemGroup>
-    <Font Include="src\assets\fonts\seguihis.ttf" />
+    <Font Include="assets\fonts\segoeui.ttf" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

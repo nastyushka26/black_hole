@@ -5,7 +5,7 @@
 #include "Input.h"
 #include "Shader.h"
 #include "Quad.h"
-#include "Camera.h"
+#include "ui.h"
 #include <algorithm>
 #include <imgui_impl_win32.h>
 #include <imgui_impl_opengl3.h>
@@ -30,14 +30,6 @@ Input* hInput = nullptr;
 Shader shader;
 Quad quad;
 Camera camera;
-
-enum class AppState {
-	WELCOME_SCREEN,
-	HELP_SCREEN,
-	SETTINGS_SCREEN,
-	GAMEPLAY,
-	PAUSE_MENU
-};
 
 AppState currentState = AppState::WELCOME_SCREEN;
 
@@ -136,6 +128,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	QueryPerformanceFrequency(&frequency);
 	QueryPerformanceCounter(&lastTime);
 
+	AppSettings appSettings;
 	// --- ИНИЦИАЛИЗАЦИЯ IMGUI ---
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
@@ -143,7 +136,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	ImGuiIO& io = ImGui::GetIO(); (void)io;
 
 	// проверяем, существует ли файл
-	const char* fontPath = "assets/fonts/seguihis.ttf";
+	const char* fontPath = "assets/fonts/segoeui.ttf";
 	FILE* f = fopen(fontPath, "rb");
 	if (f) {
 		fclose(f);
@@ -205,9 +198,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 					timeAccumulator = 0.0f;
 				}*/
 
-				
-
-
 				QueryPerformanceCounter(&currentTime);
 				float deltaTime = static_cast<float>(
 					currentTime.QuadPart - lastTime.QuadPart
@@ -215,54 +205,61 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				lastTime = currentTime;
 				deltaTime = std::clamp(deltaTime, 0.001f, 0.05f);
 
-				// HUD в заголовке окна
-				static float hudTimer = 0.0f;
-				hudTimer += deltaTime;
-				if (hudTimer > 0.1f) { // обновляем 10 раз в секунду
-					char title[256];
-					float dist = glm::length(camera.position);
+				// ЛОГИКА ПАУЗЫ 
+				// Если мы в игре, обновляем симуляцию. Если в меню - замораживаем
+				if (currentState == AppState::GAMEPLAY) {
+					camera.update(hInput, deltaTime);
 
-					// Координатное время (t) - для демонстрации замедления
-					// В реальности оно зависит от r, но мы покажем просто время с начала
-					static float coordTime = 0.0f;
-					if (camera.isFalling) coordTime += deltaTime;
+					// HUD в заголовке окна (только когда идет игра)
+					static float hudTimer = 0.0f;
+					hudTimer += deltaTime;
+					if (hudTimer > 0.1f) {
+						char title[256];
+						float dist = glm::length(camera.position);
 
-					sprintf_s(title, "Black Hole | r = %.2f rs | FPS: %.1f | t = %.1f s",
-						dist, 1.0f / deltaTime, coordTime);
-					SetWindowTextA(hWnd, title);
-					hudTimer = 0.0f;
+						sprintf_s(title, "Black Hole | r = %.2f rs | FPS: %.1f", dist, 1.0f / deltaTime);
+						SetWindowTextA(hWnd, title);
+						hudTimer = 0.0f;
+					}
+
+					// Обработка Esc для выхода в меню
+					if (hInput->wasKeyPressed(VK_ESCAPE)) {
+						currentState = AppState::PAUSE_MENU;
+						hInput->captureMouse(false);
+					}
+				}
+				else {
+					// Если мы в меню, просто пишем "Paused" в заголовок
+					static bool isTitlePaused = false;
+					if (!isTitlePaused) {
+						SetWindowTextA(hWnd, "Black Hole | Paused");
+						isTitlePaused = true;
+					}
+					// Сбрасываем isTitlePaused, когда вернемся в игру
+					if (hInput->wasKeyPressed(VK_ESCAPE) && currentState == AppState::PAUSE_MENU) {
+						// Логика возврата в игру обрабатывается в UI.cpp, но здесь мы просто сбросим флаг
+					}
 				}
 
-				// 1. Обновляем камеру (передаем ввод)
-				camera.update(hInput, deltaTime);
-				if (hInput->wasKeyPressed(VK_ESCAPE)) {
-					hInput->captureMouse(false); // Только отпускаем мышь, не закрываем окно!
+				// Сбрасываем флаг "Paused" в заголовке, если мы не в меню
+				if (currentState == AppState::GAMEPLAY) {
+					// (Сброс флага происходит автоматически при обновлении HUD)
 				}
 
-				// Рендер
+				// --- РЕНДЕР СЦЕНЫ (Звезды и ЧД) ---
 				glViewport(0, 0, winWidth, winHeight);
-				glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Черный фон для космоса
+				glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 				glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-				// 3. Считаем матрицы
 				glm::mat4 view = camera.getViewMatrix();
 				glm::mat4 proj = camera.getProjectionMatrix((float)winWidth / winHeight);
 				glm::mat4 invViewProj = glm::inverse(proj * view);
 
-				static int debugCounter = 0;
-				if (debugCounter++ % 60 == 0) {
-					char buf[128];
-					sprintf_s(buf, "Camera dist: %.2f\n", glm::length(camera.position));
-					OutputDebugStringA(buf);
-				}
-
-				// 4. Передаем в шейдер и рисуем
 				shader.use();
 				shader.setMat4("u_invViewProj", invViewProj);
 				shader.setVec3("u_cameraPos", camera.position);
-				// Передаем расстояние до центра (для эффекта сжатия)
 				shader.setFloat("u_cameraDistToCenter", glm::length(camera.position));
-				shader.setFloat("u_rs", camera.rs); // Передаем радиус Шварцшильда
+				shader.setFloat("u_rs", camera.rs);
 
 				quad.draw();
 				
@@ -271,92 +268,13 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				ImGui_ImplWin32_NewFrame();
 				ImGui::NewFrame();
 
-				// --- РЕНДЕР СЦЕНЫ (Звезды и ЧД) ---
-				// (Ваш текущий код рендера quad.draw() остается здесь)
-				// Но мы не рендерим ЧД, если мы в главном меню, чтобы она не отвлекала? 
-				// Или рендерим как фон (как на макетах). Да, оставим как фон.
-
-				// --- ОТРИСОВКА ИНТЕРФЕЙСА ---
-				if (currentState == AppState::WELCOME_SCREEN) {
-					// Рисуем окно по центру
-					ImGui::SetNextWindowPos(ImVec2(winWidth * 0.5f, winHeight * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-					ImGui::SetNextWindowSize(ImVec2(600, 400), ImGuiCond_Always);
-
-					ImGui::Begin("Welcome", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
-
-					// Заголовок
-					ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.2f, 1.0f), "Black Hole Visualization");
-					ImGui::Text("A first-person journey to a black hole");
-					ImGui::Separator();
-
-					// Описание
-					ImGui::TextWrapped("You are floating in open space in front of a supermassive black hole...");
-					ImGui::Spacing();
-
-					// Выбор языка (заглушка)
-					static int currentLang = 0;
-					const char* languages[] = { "English", "Russian" };
-					ImGui::Combo("Language", &currentLang, languages, IM_ARRAYSIZE(languages));
-					ImGui::Spacing();
-
-					// Кнопки
-					if (ImGui::Button("Start", ImVec2(200, 50))) {
-						currentState = AppState::GAMEPLAY;
-						hInput->captureMouse(true);
-					}
-					ImGui::SameLine();
-					if (ImGui::Button("Help", ImVec2(200, 50))) {
-						currentState = AppState::HELP_SCREEN;
-					}
-					ImGui::Spacing();
-					if (ImGui::Button("Settings", ImVec2(200, 50))) {
-						currentState = AppState::SETTINGS_SCREEN;
-					}
-					ImGui::SameLine();
-					if (ImGui::Button("Exit", ImVec2(200, 50))) {
-						PostQuitMessage(0);
-					}
-
-					ImGui::End();
-				}
-				else if (currentState == AppState::GAMEPLAY) {
-					// Отрисовка HUD (Информационная панель)
-					ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_Always);
-					ImGui::Begin("Info", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize);
-					ImGui::Text("Distance: %.2f rs", glm::length(camera.position));
-					ImGui::Text("Your time tau: 00:42.3");
-					ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
-					ImGui::End();
-
-					// Обработка Esc для паузы
-					if (hInput->wasKeyPressed(VK_ESCAPE)) {
-						currentState = AppState::PAUSE_MENU;
-						hInput->captureMouse(false);
-					}
-				}
-				else if (currentState == AppState::PAUSE_MENU) {
-					// Окно паузы
-					ImGui::SetNextWindowPos(ImVec2(winWidth * 0.5f, winHeight * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-					ImGui::Begin("Paused", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize);
-
-					if (ImGui::Button("Resume", ImVec2(200, 40))) {
-						currentState = AppState::GAMEPLAY;
-						hInput->captureMouse(true);
-					}
-					if (ImGui::Button("Help", ImVec2(200, 40))) {
-						currentState = AppState::HELP_SCREEN; // Запоминаем, откуда пришли
-					}
-					if (ImGui::Button("Settings", ImVec2(200, 40))) {
-						currentState = AppState::SETTINGS_SCREEN;
-					}
-					if (ImGui::Button("Main menu", ImVec2(200, 40))) {
-						currentState = AppState::WELCOME_SCREEN;
-					}
-					if (ImGui::Button("Exit", ImVec2(200, 40))) {
-						PostQuitMessage(0);
-					}
-
-					ImGui::End();
+				// Отрисовка нужного экрана
+				switch (currentState) {
+				case AppState::WELCOME_SCREEN:  DrawWelcomeScreen(currentState, appSettings, hInput); break;
+				case AppState::HELP_SCREEN:     DrawHelpScreen(currentState, appSettings); break;
+				case AppState::SETTINGS_SCREEN: DrawSettingsScreen(currentState, appSettings); break;
+				case AppState::GAMEPLAY:        DrawGameplayHUD(camera, appSettings, currentState, hInput); break;
+				case AppState::PAUSE_MENU:      DrawPauseMenu(currentState, appSettings, hInput); break;
 				}
 
 				// Завершаем кадр ImGui

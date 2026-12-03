@@ -29,10 +29,10 @@
       <UniqueIdentifier>{e25def0c-a569-4d1f-b492-cc9bd0127a3e}</UniqueIdentifier>
     </Filter>
     <Filter Include="Исходные файлы\assets">
-      <UniqueIdentifier>{ed6f01ec-aed8-43fd-9c3e-e67e8f427a5d}</UniqueIdentifier>
+      <UniqueIdentifier>{841fe48f-592d-45ae-8f0f-aeb9b2ab7584}</UniqueIdentifier>
     </Filter>
     <Filter Include="Исходные файлы\assets\fonts">
-      <UniqueIdentifier>{cac53cd2-2429-41da-ac08-1d77a3f9b21a}</UniqueIdentifier>
+      <UniqueIdentifier>{4d48fb06-ead5-4555-bed7-56be85442cd4}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -71,6 +71,9 @@
     </ClCompile>
     <ClCompile Include="src\ui\imgui\imgui_widgets.cpp">
       <Filter>Исходные файлы\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui.cpp">
+      <Filter>Исходные файлы</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -113,6 +116,9 @@
     <ClInclude Include="src\ui\imgui\imstb_truetype.h">
       <Filter>Исходные файлы\imgui</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui.h">
+      <Filter>Исходные файлы</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\quad.frag">
@@ -123,7 +129,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Font Include="src\assets\fonts\seguihis.ttf">
+    <Font Include="assets\fonts\segoeui.ttf">
       <Filter>Исходные файлы\assets\fonts</Filter>
     </Font>
   </ItemGroup>
