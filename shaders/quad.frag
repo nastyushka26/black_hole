@@ -110,17 +110,33 @@ void main() {
     float rs = max(u_rs, 0.0001);
     float cameraRadius = length(u_cameraPos);
 
-    // --- СЖАТИЕ ВНУТРИ ГОРИЗОНТА (без изменений) ---
+    // --- ЭФФЕКТ СЖАТИЯ ВНЕШНЕГО МИРА ВНУТРИ ГОРИЗОНТА ---
     if (cameraRadius < rs) {
+        // Направление "наружу" (от сингулярности к горизонту)
         vec3 outward = normalize(u_cameraPos);
+        
+        // Прогресс падения: 1.0 на горизонте, 0.0 в сингулярности
+        float progress = clamp(cameraRadius / rs, 0.0, 1.0); 
+        
+        // Вычисляем угол между лучом и направлением наружу
         float cosAngle = clamp(dot(rayDir, outward), -1.0, 1.0);
         float angle = acos(cosAngle);
-        float progress = clamp(cameraRadius / rs, 0.0, 1.0); 
-        float maxConeAngle = 0.6 * smoothstep(0.0, 1.0, progress);
         
+        // Угол конуса, в который сжимается всё небо.
+        // На горизонте конус широкий (0.6 рад), в центре — 0 (полная тьма).
+        float maxConeAngle = 0.7 * smoothstep(0.0, 1.0, progress);
+        
+        // Если луч попадает в этот конус (то есть смотрит "наружу" или рядом)
         if (angle < maxConeAngle) {
+            // Коэффициент сжатия: чем ближе к центру, тем сильнее сжимаем
             float squeezeFactor = 1.0 - progress;
-            float mappedAngle = angle * (1.0 + squeezeFactor * 5.0);
+            
+            // Масштабируем угол: в центре конуса (angle=0) — без изменений,
+            // на краю конуса — сильно сжимаем.
+            // Чем больше множитель, тем сильнее сжатие.
+            float mappedAngle = angle * (1.0 + squeezeFactor * 8.0);
+            
+            // Строим новое направление для выборки звезд
             vec3 tangent = rayDir - cosAngle * outward;
             float tangentLen = length(tangent);
             vec3 finalDir = outward;
@@ -129,9 +145,14 @@ void main() {
                 tangent /= tangentLen;
                 finalDir = normalize(outward * cos(mappedAngle) + tangent * sin(mappedAngle));
             }
-            float edge = 1.0 - smoothstep(maxConeAngle * 0.85, maxConeAngle, angle);
+            
+            // Плавный край конуса
+            float edge = 1.0 - smoothstep(maxConeAngle * 0.8, maxConeAngle, angle);
+            
+            // Рисуем звезды
             fragColor = vec4(getStarColor(finalDir) * edge, 1.0);
         } else {
+            // Вне конуса — чернота
             fragColor = vec4(0.0, 0.0, 0.0, 1.0);
         }
         return;

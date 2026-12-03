@@ -7,6 +7,8 @@
 #include "Quad.h"
 #include "Camera.h"
 #include <algorithm>
+#include <imgui_impl_win32.h>
+#include <imgui_impl_opengl3.h>
 #pragma comment(lib, "dwmapi.lib")
 #pragma comment(lib, "opengl32.lib")
 
@@ -20,6 +22,7 @@ int winHeight = 720;
 int winWidth = 1280;
 
 LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 HDC hdc = nullptr;
 HGLRC hPaintContext = nullptr;
 
@@ -27,6 +30,16 @@ Input* hInput = nullptr;
 Shader shader;
 Quad quad;
 Camera camera;
+
+enum class AppState {
+	WELCOME_SCREEN,
+	HELP_SCREEN,
+	SETTINGS_SCREEN,
+	GAMEPLAY,
+	PAUSE_MENU
+};
+
+AppState currentState = AppState::WELCOME_SCREEN;
 
 int initOpenGL(HWND hWnd) {
 	// get device context for initialization of paint context
@@ -123,6 +136,42 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	QueryPerformanceFrequency(&frequency);
 	QueryPerformanceCounter(&lastTime);
 
+	// --- ИНИЦИАЛИЗАЦИЯ IMGUI ---
+	IMGUI_CHECKVERSION();
+	ImGui::CreateContext();
+
+	ImGuiIO& io = ImGui::GetIO(); (void)io;
+
+	// проверяем, существует ли файл
+	const char* fontPath = "assets/fonts/seguihis.ttf";
+	FILE* f = fopen(fontPath, "rb");
+	if (f) {
+		fclose(f);
+		io.Fonts->AddFontFromFileTTF(fontPath, 20.0f);
+	}
+	else {
+		// Если файла нет — используем стандартный, но выводим предупреждение
+		OutputDebugStringA("WARNING: Font file not found! Using default font.\n");
+		io.Fonts->AddFontDefault();
+	}
+
+	ImGui::StyleColorsDark();
+	ImGuiStyle& style = ImGui::GetStyle();
+	style.WindowRounding = 8.0f;
+	style.FrameRounding = 6.0f;
+	style.WindowPadding = ImVec2(30, 30);
+	style.FramePadding = ImVec2(15, 12);
+	style.ItemSpacing = ImVec2(15, 15);
+
+	ImVec4* colors = style.Colors;
+	colors[ImGuiCol_WindowBg] = ImVec4(0.06f, 0.08f, 0.12f, 0.98f);
+	colors[ImGuiCol_Button] = ImVec4(0.12f, 0.15f, 0.22f, 1.00f);
+	colors[ImGuiCol_ButtonHovered] = ImVec4(0.18f, 0.22f, 0.30f, 1.00f);
+	colors[ImGuiCol_ButtonActive] = ImVec4(0.08f, 0.10f, 0.15f, 1.00f);
+
+	ImGui_ImplWin32_Init(hWnd);
+	ImGui_ImplOpenGL3_Init("#version 430");
+
 	// Main cycle
 	MSG msg = {};
 	/*auto lastTime = std::chrono::high_resolution_clock::now();*/
@@ -134,7 +183,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 			}
 			else {
 				// rendering is here
-
+				
 				// --- 1. Расчет времени кадра (DeltaTime) ---
 				/*QueryPerformanceCounter(&currentTime);
 				float deltaTime = static_cast<float>(currentTime.QuadPart - lastTime.QuadPart) / frequency.QuadPart;
@@ -216,7 +265,104 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				shader.setFloat("u_rs", camera.rs); // Передаем радиус Шварцшильда
 
 				quad.draw();
+				
+				// Начинаем новый кадр ImGui
+				ImGui_ImplOpenGL3_NewFrame();
+				ImGui_ImplWin32_NewFrame();
+				ImGui::NewFrame();
 
+				// --- РЕНДЕР СЦЕНЫ (Звезды и ЧД) ---
+				// (Ваш текущий код рендера quad.draw() остается здесь)
+				// Но мы не рендерим ЧД, если мы в главном меню, чтобы она не отвлекала? 
+				// Или рендерим как фон (как на макетах). Да, оставим как фон.
+
+				// --- ОТРИСОВКА ИНТЕРФЕЙСА ---
+				if (currentState == AppState::WELCOME_SCREEN) {
+					// Рисуем окно по центру
+					ImGui::SetNextWindowPos(ImVec2(winWidth * 0.5f, winHeight * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+					ImGui::SetNextWindowSize(ImVec2(600, 400), ImGuiCond_Always);
+
+					ImGui::Begin("Welcome", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+
+					// Заголовок
+					ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.2f, 1.0f), "Black Hole Visualization");
+					ImGui::Text("A first-person journey to a black hole");
+					ImGui::Separator();
+
+					// Описание
+					ImGui::TextWrapped("You are floating in open space in front of a supermassive black hole...");
+					ImGui::Spacing();
+
+					// Выбор языка (заглушка)
+					static int currentLang = 0;
+					const char* languages[] = { "English", "Russian" };
+					ImGui::Combo("Language", &currentLang, languages, IM_ARRAYSIZE(languages));
+					ImGui::Spacing();
+
+					// Кнопки
+					if (ImGui::Button("Start", ImVec2(200, 50))) {
+						currentState = AppState::GAMEPLAY;
+						hInput->captureMouse(true);
+					}
+					ImGui::SameLine();
+					if (ImGui::Button("Help", ImVec2(200, 50))) {
+						currentState = AppState::HELP_SCREEN;
+					}
+					ImGui::Spacing();
+					if (ImGui::Button("Settings", ImVec2(200, 50))) {
+						currentState = AppState::SETTINGS_SCREEN;
+					}
+					ImGui::SameLine();
+					if (ImGui::Button("Exit", ImVec2(200, 50))) {
+						PostQuitMessage(0);
+					}
+
+					ImGui::End();
+				}
+				else if (currentState == AppState::GAMEPLAY) {
+					// Отрисовка HUD (Информационная панель)
+					ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_Always);
+					ImGui::Begin("Info", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize);
+					ImGui::Text("Distance: %.2f rs", glm::length(camera.position));
+					ImGui::Text("Your time tau: 00:42.3");
+					ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+					ImGui::End();
+
+					// Обработка Esc для паузы
+					if (hInput->wasKeyPressed(VK_ESCAPE)) {
+						currentState = AppState::PAUSE_MENU;
+						hInput->captureMouse(false);
+					}
+				}
+				else if (currentState == AppState::PAUSE_MENU) {
+					// Окно паузы
+					ImGui::SetNextWindowPos(ImVec2(winWidth * 0.5f, winHeight * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+					ImGui::Begin("Paused", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize);
+
+					if (ImGui::Button("Resume", ImVec2(200, 40))) {
+						currentState = AppState::GAMEPLAY;
+						hInput->captureMouse(true);
+					}
+					if (ImGui::Button("Help", ImVec2(200, 40))) {
+						currentState = AppState::HELP_SCREEN; // Запоминаем, откуда пришли
+					}
+					if (ImGui::Button("Settings", ImVec2(200, 40))) {
+						currentState = AppState::SETTINGS_SCREEN;
+					}
+					if (ImGui::Button("Main menu", ImVec2(200, 40))) {
+						currentState = AppState::WELCOME_SCREEN;
+					}
+					if (ImGui::Button("Exit", ImVec2(200, 40))) {
+						PostQuitMessage(0);
+					}
+
+					ImGui::End();
+				}
+
+				// Завершаем кадр ImGui
+				ImGui::Render();
+				ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+				
 				SwapBuffers(hdc);
 				hInput->update(); // reset mouse deltas
 			}
@@ -233,6 +379,10 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 }
 
 LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
+	// 1. Сначала ImGui
+	if (ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam))
+		return true;
+	
 	switch (uMsg) {
 	case WM_CREATE: {
 		initInput(hWnd);
@@ -241,7 +391,10 @@ LRESULT CALLBACK WindProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
 
 	case WM_LBUTTONDOWN: {
 		// При клике по окну — захватываем мышь
-		hInput->captureMouse(true);
+		//hInput->captureMouse(true);
+		if (!ImGui::GetIO().WantCaptureMouse) {
+			hInput->captureMouse(true); // Захватываем мышь только если кликнули мимо меню
+		}
 		return 0;
 	}
 

@@ -25,6 +25,15 @@
     <Filter Include="Исходные файлы\shaders">
       <UniqueIdentifier>{52268bb3-2ef1-4d3e-ba02-5f8a9de59021}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Исходные файлы\imgui">
+      <UniqueIdentifier>{e25def0c-a569-4d1f-b492-cc9bd0127a3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\assets">
+      <UniqueIdentifier>{ed6f01ec-aed8-43fd-9c3e-e67e8f427a5d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Исходные файлы\assets\fonts">
+      <UniqueIdentifier>{cac53cd2-2429-41da-ac08-1d77a3f9b21a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\glad.c">
@@ -45,6 +54,24 @@
     <ClCompile Include="src\main.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\imgui\imgui.cpp">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\imgui\imgui_draw.cpp">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\imgui\imgui_impl_opengl3.cpp">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\imgui\imgui_impl_win32.cpp">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\imgui\imgui_tables.cpp">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\imgui\imgui_widgets.cpp">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\rendering\Quad.h">
@@ -59,6 +86,33 @@
     <ClInclude Include="src\platform\Input.h">
       <Filter>Исходные файлы\platform</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\imgui\imconfig.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imgui.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imgui_impl_opengl3.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imgui_impl_opengl3_loader.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imgui_impl_win32.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imgui_internal.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imstb_rectpack.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imstb_textedit.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\imgui\imstb_truetype.h">
+      <Filter>Исходные файлы\imgui</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\quad.frag">
@@ -67,5 +121,10 @@
     <None Include="shaders\quad.vert">
       <Filter>Исходные файлы\shaders</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Font Include="src\assets\fonts\seguihis.ttf">
+      <Filter>Исходные файлы\assets\fonts</Filter>
+    </Font>
   </ItemGroup>
 </Project>

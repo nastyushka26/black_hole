@@ -1,4 +1,5 @@
 #include "Input.h"
+#include <imgui.h>
 
 void Input::init(HWND h) {
     hWnd = h;
@@ -28,6 +29,9 @@ void Input::onMouseMove(LPARAM lParam) {
     if (!mouseCaptured) 
         return; // ≈сли мышь не захвачена - игнорируем
 
+    // ≈сли ImGui захватил мышь (окно ImGui находитс€ под курсором)
+    if (ImGui::GetIO().WantCaptureMouse) 
+        return;
     // ѕолучаем координаты относительно клиентской области окна
     int x = LOWORD(lParam);
     int y = HIWORD(lParam);

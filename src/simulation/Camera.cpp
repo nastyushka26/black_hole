@@ -79,10 +79,10 @@ void Camera::update(Input* input, float deltaTime) {
         position.y += verticalInput * (verticalSpeed * 0.5f) * deltaTime;
 
         // Во время падения камера направлена на центр ЧД.
-        const glm::vec3 lookDir = glm::normalize(-position);
+        /*const glm::vec3 lookDir = glm::normalize(-position);
         yaw = std::atan2(lookDir.z, lookDir.x) * 57.2957795131f;
         pitch = std::asin(std::clamp(lookDir.y, -1.0f, 1.0f))
-            * 57.2957795131f;
+            * 57.2957795131f;*/
 
         const float minimumRadius = rs * 0.05f;
         const float currentRadius = glm::length(position);

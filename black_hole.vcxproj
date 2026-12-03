@@ -25,16 +25,34 @@
     <ClCompile Include="src\rendering\Quad.cpp" />
     <ClCompile Include="src\rendering\Shader.cpp" />
     <ClCompile Include="src\simulation\Camera.cpp" />
+    <ClCompile Include="src\ui\imgui\imgui.cpp" />
+    <ClCompile Include="src\ui\imgui\imgui_draw.cpp" />
+    <ClCompile Include="src\ui\imgui\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="src\ui\imgui\imgui_impl_win32.cpp" />
+    <ClCompile Include="src\ui\imgui\imgui_tables.cpp" />
+    <ClCompile Include="src\ui\imgui\imgui_widgets.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\platform\Input.h" />
     <ClInclude Include="src\rendering\Quad.h" />
     <ClInclude Include="src\rendering\Shader.h" />
     <ClInclude Include="src\simulation\Camera.h" />
+    <ClInclude Include="src\ui\imgui\imconfig.h" />
+    <ClInclude Include="src\ui\imgui\imgui.h" />
+    <ClInclude Include="src\ui\imgui\imgui_impl_opengl3.h" />
+    <ClInclude Include="src\ui\imgui\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="src\ui\imgui\imgui_impl_win32.h" />
+    <ClInclude Include="src\ui\imgui\imgui_internal.h" />
+    <ClInclude Include="src\ui\imgui\imstb_rectpack.h" />
+    <ClInclude Include="src\ui\imgui\imstb_textedit.h" />
+    <ClInclude Include="src\ui\imgui\imstb_truetype.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\quad.frag" />
     <None Include="shaders\quad.vert" />
+  </ItemGroup>
+  <ItemGroup>
+    <Font Include="src\assets\fonts\seguihis.ttf" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -118,9 +136,9 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)src\platform;$(ProjectDir)src\simulation;$(ProjectDir)src\rendering</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;$(ProjectDir)src\platform;$(ProjectDir)src\simulation;$(ProjectDir)src\rendering;$(ProjectDir)src\ui\imgui</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
