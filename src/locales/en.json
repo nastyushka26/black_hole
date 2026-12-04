@@ -74,13 +74,38 @@
     "controls": {
       "title": "Controls",
       "items": [
-        { "keys": "Mouse", "action": "Look around" },
-        { "keys": "W/PgUp", "action": "Move towards the black hole" },
-        { "keys": "S/PgDn", "action": "Move away from the black hole" },
-        { "keys": "A/D or Home/End", "action": "Move sideways" },
-        { "keys": "Release the keys", "action": "Stop and stay in place" },
-        { "keys": "H", "action": "Show or hide the information panel (HUD)" },
-        { "keys": "Esc", "action": "Pause, release the mouse cursor, open the menu" }
+        {
+          "keys": "Mouse",
+          "action": "Look around"
+        },
+        {
+          "keys": "W/PgUp",
+          "action": "Move towards the black hole"
+        },
+        {
+          "keys": "S/PgDn",
+          "action": "Move away from the black hole"
+        },
+        {
+          "keys": "A/D or Home/End",
+          "action": "Move sideways"
+        },
+        {
+          "keys": "Space/Ctrl",
+          "action": "Move up / down"
+        },
+        {
+          "keys": "Release the keys",
+          "action": "Stop and stay in place"
+        },
+        {
+          "keys": "H",
+          "action": "Show or hide the information panel (HUD)"
+        },
+        {
+          "keys": "Esc",
+          "action": "Pause, release the mouse cursor, open the menu"
+        }
       ]
     },
 
@@ -105,22 +130,70 @@
     "glossary": {
       "title": "Glossary",
       "terms": [
-        { "term": "Black hole", "definition": "A region of space where gravity is so strong that nothing, not even light, can escape." },
-        { "term": "Event horizon", "definition": "The boundary of a black hole. Signals from inside it never reach a distant observer. A falling observer feels nothing special when crossing it." },
-        { "term": "Schwarzschild radius (rs)", "definition": "The radius of the event horizon of a non-rotating black hole: rs = 2GM/c². Here it is about 295 million km." },
-        { "term": "Photon sphere", "definition": "The sphere at 1.5 rs where light can travel in circles around the black hole." },
-        { "term": "ISCO", "definition": "Innermost stable circular orbit, 3 rs. Closer than this, matter cannot orbit and falls in. The inner edge of the disk is here." },
-        { "term": "Shadow", "definition": "The dark area in the sky that the black hole blocks. Its radius is about 2.6 rs because light is bent." },
-        { "term": "Accretion disk", "definition": "A disk of hot gas spiralling into the black hole and glowing." },
-        { "term": "Gravitational lensing", "definition": "Bending of light by gravity. It distorts, multiplies and bends images — for example, it shows the far side of the disk as an arc above and below the black hole." },
-        { "term": "Gravitational redshift", "definition": "Light loses energy when it climbs out of a strong gravitational field, so it becomes redder and dimmer." },
-        { "term": "Doppler effect", "definition": "Light from gas moving towards you looks brighter and bluer; from gas moving away — dimmer and redder." },
-        { "term": "Time dilation", "definition": "Clocks closer to the black hole run slower than clocks far away: dτ/dt = √(1 − rs/r)." },
-        { "term": "Proper time (τ)", "definition": "The time on your own clock, which moves together with you." },
-        { "term": "Coordinate time (t)", "definition": "The time on the clock of a distant observer at rest." },
-        { "term": "Spaghettification", "definition": "Stretching of a body along the direction to the black hole and squeezing it sideways by tidal forces near the singularity." },
-        { "term": "Singularity", "definition": "The centre of the black hole, where the curvature of spacetime formally becomes infinite." },
-        { "term": "Ray tracing", "definition": "A method of drawing the picture: for every pixel the program calculates the curved path of a light ray back from the camera." }
+        {
+          "term": "Black hole",
+          "definition": "A region of space where gravity is so strong that nothing, not even light, can escape."
+        },
+        {
+          "term": "Event horizon",
+          "definition": "The boundary of a black hole. Signals from inside it never reach a distant observer. A falling observer feels nothing special when crossing it."
+        },
+        {
+          "term": "Schwarzschild radius (rs)",
+          "definition": "The radius of the event horizon of a non-rotating black hole: rs = 2GM/c². Here it is about 295 million km."
+        },
+        {
+          "term": "Photon sphere",
+          "definition": "The sphere at 1.5 rs where light can travel in circles around the black hole."
+        },
+        {
+          "term": "ISCO",
+          "definition": "Innermost stable circular orbit, 3 rs. Closer than this, matter cannot orbit and falls in. The inner edge of the disk is here."
+        },
+        {
+          "term": "Shadow",
+          "definition": "The dark area in the sky that the black hole blocks. Its radius is about 2.6 rs because light is bent."
+        },
+        {
+          "term": "Accretion disk",
+          "definition": "A disk of hot gas spiralling into the black hole and glowing."
+        },
+        {
+          "term": "Gravitational lensing",
+          "definition": "Bending of light by gravity. It distorts, multiplies and bends images — for example, it shows the far side of the disk as an arc above and below the black hole."
+        },
+        {
+          "term": "Gravitational redshift",
+          "definition": "Light loses energy when it climbs out of a strong gravitational field, so it becomes redder and dimmer."
+        },
+        {
+          "term": "Doppler effect",
+          "definition": "Light from gas moving towards you looks brighter and bluer; from gas moving away — dimmer and redder."
+        },
+        {
+          "term": "Time dilation",
+          "definition": "Clocks closer to the black hole run slower than clocks far away: dτ/dt = √(1 − rs/r)."
+        },
+        {
+          "term": "Proper time (τ)",
+          "definition": "The time on your own clock, which moves together with you."
+        },
+        {
+          "term": "Coordinate time (t)",
+          "definition": "The time on the clock of a distant observer at rest."
+        },
+        {
+          "term": "Spaghettification",
+          "definition": "Stretching of a body along the direction to the black hole and squeezing it sideways by tidal forces near the singularity."
+        },
+        {
+          "term": "Singularity",
+          "definition": "The centre of the black hole, where the curvature of spacetime formally becomes infinite."
+        },
+        {
+          "term": "Ray tracing",
+          "definition": "A method of drawing the picture: for every pixel the program calculates the curved path of a light ray back from the camera."
+        }
       ]
     },
 
@@ -138,7 +211,7 @@
   },
 
   "main": {
-    "first_hint": "Move the mouse to look around, W/S or PgUp/PgDn — closer/away, A/D or Home/End — sideways , H — info panel, Esc — menu",
+    "first_hint": "Move the mouse to look around, W/S or PgUp/PgDn — closer/away, A/D or Home/End — sideways, Space/Ctrl — up/down, H — info panel, Esc — menu",
     "hud": {
       "title": "Information",
       "distance": "Distance",

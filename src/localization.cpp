@@ -2,9 +2,9 @@
 #include <fstream>
 #include <filesystem>
 #include <iostream>
+#include <stdexcept>
 
 const nlohmann::json* Localization::findValue(const nlohmann::json& j, const std::string& key) const {
-    // Разбиваем ключ по точкам
     std::vector<std::string> parts;
     std::string current = "";
     for (char c : key) {
@@ -18,14 +18,32 @@ const nlohmann::json* Localization::findValue(const nlohmann::json& j, const std
     }
     parts.push_back(current);
 
-    // Идем по JSON
     const nlohmann::json* currentJson = &j;
     for (const auto& part : parts) {
-        if (currentJson->is_object() && currentJson->contains(part)) {
-            currentJson = &(*currentJson)[part];
+        if (currentJson->is_object()) {
+            if (currentJson->contains(part)) {
+                currentJson = &(*currentJson)[part];
+            }
+            else {
+                return nullptr;
+            }
+        }
+        else if (currentJson->is_array()) {
+            try {
+                size_t index = std::stoi(part);
+                if (index < currentJson->size()) {
+                    currentJson = &(*currentJson)[index];
+                }
+                else {
+                    return nullptr;
+                }
+            }
+            catch (...) {
+                return nullptr; // Часть ключа не является числом
+            }
         }
         else {
-            return nullptr; // Ключ не найден
+            return nullptr;
         }
     }
     return currentJson;

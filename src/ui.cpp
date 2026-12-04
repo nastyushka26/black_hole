@@ -1,5 +1,7 @@
 ﻿#include "ui.h"
 #include <vector>
+#include <fstream>
+#include <nlohmann/json.hpp>
 
 // Вспомогательные функции
 std::string FormatString(std::string str, const std::string& placeholder, const std::string& value) {
@@ -98,9 +100,22 @@ void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input, Loc
 
 void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
     ImGuiIO& io = ImGui::GetIO();
+    // Задаем отступ от краев (например, 50 пикселей)
+    float margin = 25.0f;
+
+    // Вычисляем размер окна: размер экрана минус отступы с двух сторон
+    ImVec2 helpSize = ImVec2(io.DisplaySize.x - margin * 2, io.DisplaySize.y - margin * 2);
+
+    // Позиционируем окно по центру
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(1000, 700), ImGuiCond_Always);
-    ImGui::Begin("Help", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+
+    // Устанавливаем вычисленный размер
+    ImGui::SetNextWindowSize(helpSize, ImGuiCond_Always);
+    ImGui::Begin("Help", nullptr,
+        ImGuiWindowFlags_NoDecoration |
+        ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoSavedSettings |
+        ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
     ImGui::SetWindowFontScale(1.5f);
     ImGui::Text("%s", loc.t("help.title").c_str());
@@ -119,10 +134,13 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.controls").c_str())) {
             ImGui::Spacing();
-            // Управление можно парсить из массива объектов, но для простоты берем фиксированные ключи
-            ImGui::BulletText("%s", loc.t("help.controls.items.0.keys").c_str());
-            ImGui::BulletText("%s", loc.t("help.controls.items.1.keys").c_str());
-            // для простоты можно вывести только Keys
+            for (int i = 0; i < 8; i++) { // Теперь 8 пунктов (добавили Space/Ctrl)
+                std::string key = "help.controls.items." + std::to_string(i) + ".keys";
+                std::string action = "help.controls.items." + std::to_string(i) + ".action";
+                if (loc.t(key) != key) {
+                    ImGui::BulletText("%s - %s", loc.t(key).c_str(), loc.t(action).c_str());
+                }
+            }
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.approach").c_str())) {
@@ -136,15 +154,22 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.glossary").c_str())) {
             ImGui::Spacing();
-            // Глоссарий (массив объектов term/definition) - выводим термин и определение
-            auto terms = loc.tArray("help.glossary.terms"); // Упрощенно, если массив строк
+            for (int i = 0; i < 20; i++) {
+                std::string termKey = "help.glossary.terms." + std::to_string(i) + ".term";
+                std::string defKey = "help.glossary.terms." + std::to_string(i) + ".definition";
+                if (loc.t(termKey) != termKey) {
+                    ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.2f, 1.0f), "%s", loc.t(termKey).c_str());
+                    ImGui::TextWrapped("%s", loc.t(defKey).c_str());
+                    ImGui::Spacing();
+                }
+            }
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.sources").c_str())) {
             ImGui::Spacing();
             auto sources = loc.tArray("help.sources.items");
             for (const auto& s : sources) {
-                ImGui::BulletText("%s", s.c_str());
+                ImGui::TextWrapped("- %s", s.c_str());
             }
             ImGui::EndTabItem();
         }
@@ -219,6 +244,11 @@ void DrawGameplayHUD(const Camera& camera, const AppSettings& settings, AppState
         ImGui::Text("%s: %.2f rs", loc.t("main.hud.distance").c_str(), dist);
         ImGui::Text("%s: 2.953*10^8 km", loc.t("main.hud.rs").c_str());
         ImGui::Text("%s: %.1f", loc.t("main.hud.fps").c_str(), io.Framerate);
+        
+        ImGui::Text("%s: %.1f s", loc.t("main.hud.proper_time").c_str(), camera.properTime);
+        ImGui::Text("%s: %.1f s", loc.t("main.hud.coordinate_time").c_str(), camera.coordinateTime);
+        ImGui::Text("%s: %.2f", loc.t("main.hud.time_ratio").c_str(),
+            (camera.properTime > 0) ? (camera.coordinateTime / camera.properTime) : 1.0f);
 
         if (camera.isFalling) {
             ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.0f, 1.0f), "%s", loc.t("main.hud.approach_on").c_str());
@@ -287,37 +317,78 @@ void DrawPauseMenu(AppState& state, AppSettings& settings, Input* input, Localiz
     ImGui::Separator();
     ImGui::Spacing();
 
-    if (ImGui::Button(loc.t("main.pause.btn_resume").c_str(), ImVec2(200, 40))) {
+    // 1. Вычисляем ширину для ВСЕХ кнопок по самому длинному тексту (режим сближения)
+    std::string approachStr = settings.isApproachMode
+        ? loc.t("main.pause.btn_approach_off")
+        : loc.t("main.pause.btn_approach_on");
+
+    float maxTextWidth = ImGui::CalcTextSize(approachStr.c_str()).x;
+    float buttonWidth = maxTextWidth + 40.0f; // Отступы по бокам
+    if (buttonWidth < 200.0f) buttonWidth = 200.0f; // Минимальная ширина
+
+    // 2. Рисуем кнопки с одинаковой шириной buttonWidth
+    if (ImGui::Button(loc.t("main.pause.btn_resume").c_str(), ImVec2(buttonWidth, 40))) {
         state = AppState::GAMEPLAY;
         input->captureMouse(true);
     }
     ImGui::Spacing();
-    if (ImGui::Button(loc.t("main.pause.btn_help").c_str(), ImVec2(200, 40))) {
+    if (ImGui::Button(loc.t("main.pause.btn_help").c_str(), ImVec2(buttonWidth, 40))) {
         state = AppState::HELP_SCREEN;
     }
     ImGui::Spacing();
-    if (ImGui::Button(loc.t("main.pause.btn_settings").c_str(), ImVec2(200, 40))) {
+    if (ImGui::Button(loc.t("main.pause.btn_settings").c_str(), ImVec2(buttonWidth, 40))) {
         state = AppState::SETTINGS_SCREEN;
     }
     ImGui::Spacing();
 
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.3f, 0.4f, 1.0f));
-    const char* approachText = settings.isApproachMode ?
-        loc.t("main.pause.btn_approach_off").c_str() :
-        loc.t("main.pause.btn_approach_on").c_str();
-
-    if (ImGui::Button(approachText, ImVec2(200, 40))) {
+    if (ImGui::Button(approachStr.c_str(), ImVec2(buttonWidth, 40))) {
         settings.isApproachMode = !settings.isApproachMode;
+        SaveSettings(settings);
     }
     ImGui::PopStyleColor();
 
     ImGui::Spacing();
-    if (ImGui::Button(loc.t("main.pause.btn_main_menu").c_str(), ImVec2(200, 40))) {
+    if (ImGui::Button(loc.t("main.pause.btn_main_menu").c_str(), ImVec2(buttonWidth, 40))) {
         state = AppState::WELCOME_SCREEN;
     }
     ImGui::Spacing();
-    if (ImGui::Button(loc.t("main.pause.btn_exit").c_str(), ImVec2(200, 40))) {
+    if (ImGui::Button(loc.t("main.pause.btn_exit").c_str(), ImVec2(buttonWidth, 40))) {
         PostQuitMessage(0);
     }
+
     ImGui::End();
+}
+
+void SaveSettings(const AppSettings& settings) {
+    nlohmann::json j;
+    j["language"] = settings.language;
+    j["mouseSensitivity"] = settings.mouseSensitivity;
+    j["invertY"] = settings.invertY;
+    j["showHUD"] = settings.showHUD;
+    j["isApproachMode"] = settings.isApproachMode;
+
+    std::ofstream file("config.json");
+    if (file.is_open()) {
+        file << j.dump(4);
+        file.close();
+    }
+}
+void LoadSettings(AppSettings& settings) {
+    std::ifstream file("config.json");
+    if (file.is_open()) {
+        try {
+            nlohmann::json j;
+            file >> j;
+            settings.language = j.value("language", 0);
+            settings.mouseSensitivity = j.value("mouseSensitivity", 1.0f);
+            settings.invertY = j.value("invertY", false);
+            settings.showHUD = j.value("showHUD", true);
+            settings.isApproachMode = j.value("isApproachMode", false);
+        }
+        catch (...) {
+            // Если файл битый — используем дефолтные настройки
+        }
+        file.close();
+    }
 }

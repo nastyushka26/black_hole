@@ -170,6 +170,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	ImGui_ImplWin32_Init(hWnd);
 	ImGui_ImplOpenGL3_Init("#version 430");
 
+	LoadSettings(appSettings);
 	// Main cycle
 	MSG msg = {};
 	/*auto lastTime = std::chrono::high_resolution_clock::now();*/

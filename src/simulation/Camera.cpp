@@ -27,6 +27,15 @@ glm::mat4 Camera::getProjectionMatrix(float aspect) const {
 }
 
 void Camera::update(Input* input, float deltaTime) {
+    if (isFalling) {
+        properTime += deltaTime;
+        // Упрощенная формула замедления: t = tau / sqrt(1 - rs/r)
+        float r = glm::length(position);
+        if (r > rs) {
+            coordinateTime += deltaTime / std::sqrt(1.0f - rs / r);
+        }
+    }
+    
     // Поворот камеры мышью.
     yaw += input->getMouseDeltaX() * sensitivity;
     pitch -= input->getMouseDeltaY() * sensitivity;

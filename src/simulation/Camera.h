@@ -19,6 +19,9 @@ public:
     bool isFalling = false;
     bool reachedSingularity = false;
 
+    float properTime = 0.0f;   // tau
+    float coordinateTime = 0.0f; // t
+
     glm::vec3 getForward() const;
     glm::mat4 getViewMatrix() const;
     glm::mat4 getProjectionMatrix(float aspect) const;

@@ -31,3 +31,5 @@ void DrawSettingsScreen(AppState& state, AppSettings& settings, Localization& lo
 void DrawGameplayHUD(const Camera& camera, const AppSettings& settings, AppState& state, Input* input, Localization& loc);
 void DrawPauseMenu(AppState& state, AppSettings& settings, Input* input, Localization& loc);
 void DrawSimulationComplete(AppState& state, Localization& loc);
+void SaveSettings(const AppSettings& settings);
+void LoadSettings(AppSettings& settings);
