@@ -17,6 +17,7 @@ public:
 
     float rs = 1.0f;
     bool isFalling = false;
+    bool reachedSingularity = false;
 
     glm::vec3 getForward() const;
     glm::mat4 getViewMatrix() const;

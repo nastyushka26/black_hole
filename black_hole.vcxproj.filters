@@ -34,6 +34,9 @@
     <Filter Include="Исходные файлы\assets\fonts">
       <UniqueIdentifier>{4d48fb06-ead5-4555-bed7-56be85442cd4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Исходные файлы\locales">
+      <UniqueIdentifier>{db08fea2-cd95-4bfa-bff4-84ba36f52e65}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\glad.c">
@@ -74,6 +77,9 @@
     </ClCompile>
     <ClCompile Include="src\ui.cpp">
       <Filter>Исходные файлы</Filter>
+    </ClCompile>
+    <ClCompile Include="src\localization.cpp">
+      <Filter>Исходные файлы\platform</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -119,6 +125,9 @@
     <ClInclude Include="src\ui.h">
       <Filter>Исходные файлы</Filter>
     </ClInclude>
+    <ClInclude Include="src\localization.h">
+      <Filter>Исходные файлы\platform</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\quad.frag">
@@ -126,6 +135,15 @@
     </None>
     <None Include="shaders\quad.vert">
       <Filter>Исходные файлы\shaders</Filter>
+    </None>
+    <None Include="src\locales\en.json">
+      <Filter>Исходные файлы\locales</Filter>
+    </None>
+    <None Include="src\locales\README.md">
+      <Filter>Исходные файлы\locales</Filter>
+    </None>
+    <None Include="src\locales\ru.json">
+      <Filter>Исходные файлы\locales</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

@@ -32,6 +32,7 @@ Quad quad;
 Camera camera;
 
 AppState currentState = AppState::WELCOME_SCREEN;
+Localization g_loc;
 
 int initOpenGL(HWND hWnd) {
 	// get device context for initialization of paint context
@@ -133,20 +134,24 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 
+	// проверяем, существует ли файл
 	ImGuiIO& io = ImGui::GetIO(); (void)io;
 
-	// проверяем, существует ли файл
+	// Загружаем шрифт с поддержкой кириллицы
 	const char* fontPath = "assets/fonts/segoeui.ttf";
 	FILE* f = fopen(fontPath, "rb");
 	if (f) {
 		fclose(f);
-		io.Fonts->AddFontFromFileTTF(fontPath, 20.0f);
+		// Добавляем io.Fonts->GetGlyphRangesCyrillic() для поддержки русских букв
+		io.Fonts->AddFontFromFileTTF(fontPath, 20.0f, NULL, io.Fonts->GetGlyphRangesCyrillic());
 	}
 	else {
-		// Если файла нет — используем стандартный, но выводим предупреждение
 		OutputDebugStringA("WARNING: Font file not found! Using default font.\n");
 		io.Fonts->AddFontDefault();
 	}
+
+	g_loc.loadAvailableLanguages("src/locales/");
+	g_loc.setLanguage("en"); // Язык по умолчанию
 
 	ImGui::StyleColorsDark();
 	ImGuiStyle& style = ImGui::GetStyle();
@@ -208,43 +213,49 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 				// ЛОГИКА ПАУЗЫ 
 				// Если мы в игре, обновляем симуляцию. Если в меню - замораживаем
 				if (currentState == AppState::GAMEPLAY) {
+					// Синхронизируем чувствительность
+					camera.sensitivity = appSettings.mouseSensitivity * 0.1f;
+
+					// Обновляем камеру (один раз!)
 					camera.update(hInput, deltaTime);
 
-					// HUD в заголовке окна (только когда идет игра)
+					// Проверяем на достижение сингулярности
+					if (camera.reachedSingularity) {
+						currentState = AppState::SIMULATION_COMPLETE;
+						hInput->captureMouse(false);
+					}
+
+					// HUD в заголовке окна
 					static float hudTimer = 0.0f;
 					hudTimer += deltaTime;
 					if (hudTimer > 0.1f) {
 						char title[256];
 						float dist = glm::length(camera.position);
-
 						sprintf_s(title, "Black Hole | r = %.2f rs | FPS: %.1f", dist, 1.0f / deltaTime);
 						SetWindowTextA(hWnd, title);
 						hudTimer = 0.0f;
 					}
 
-					// Обработка Esc для выхода в меню
+					// Esc для паузы
 					if (hInput->wasKeyPressed(VK_ESCAPE)) {
 						currentState = AppState::PAUSE_MENU;
 						hInput->captureMouse(false);
 					}
 				}
 				else {
-					// Если мы в меню, просто пишем "Paused" в заголовок
+					// Если мы в меню, заголовок "Paused"
 					static bool isTitlePaused = false;
 					if (!isTitlePaused) {
 						SetWindowTextA(hWnd, "Black Hole | Paused");
 						isTitlePaused = true;
 					}
-					// Сбрасываем isTitlePaused, когда вернемся в игру
-					if (hInput->wasKeyPressed(VK_ESCAPE) && currentState == AppState::PAUSE_MENU) {
-						// Логика возврата в игру обрабатывается в UI.cpp, но здесь мы просто сбросим флаг
-					}
 				}
 
 				// Сбрасываем флаг "Paused" в заголовке, если мы не в меню
-				if (currentState == AppState::GAMEPLAY) {
-					// (Сброс флага происходит автоматически при обновлении HUD)
-				}
+				//if (currentState == AppState::GAMEPLAY) {
+				//	camera.sensitivity = appSettings.mouseSensitivity * 0.1f;  // базовое значение 0.1
+				//	camera.update(hInput, deltaTime);
+				//}
 
 				// --- РЕНДЕР СЦЕНЫ (Звезды и ЧД) ---
 				glViewport(0, 0, winWidth, winHeight);
@@ -270,11 +281,24 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
 				// Отрисовка нужного экрана
 				switch (currentState) {
-				case AppState::WELCOME_SCREEN:  DrawWelcomeScreen(currentState, appSettings, hInput); break;
-				case AppState::HELP_SCREEN:     DrawHelpScreen(currentState, appSettings); break;
-				case AppState::SETTINGS_SCREEN: DrawSettingsScreen(currentState, appSettings); break;
-				case AppState::GAMEPLAY:        DrawGameplayHUD(camera, appSettings, currentState, hInput); break;
-				case AppState::PAUSE_MENU:      DrawPauseMenu(currentState, appSettings, hInput); break;
+				case AppState::WELCOME_SCREEN:  
+					DrawWelcomeScreen(currentState, appSettings, hInput, g_loc); 
+					break;
+				case AppState::HELP_SCREEN:     
+					DrawHelpScreen(currentState, appSettings, g_loc);
+					break;
+				case AppState::SETTINGS_SCREEN: 
+					DrawSettingsScreen(currentState, appSettings, g_loc); 
+					break;
+				case AppState::GAMEPLAY:        
+					DrawGameplayHUD(camera, appSettings, currentState, hInput, g_loc); 
+					break;
+				case AppState::PAUSE_MENU:      
+					DrawPauseMenu(currentState, appSettings, hInput, g_loc); 
+					break;
+				case AppState::SIMULATION_COMPLETE:
+					DrawSimulationComplete(currentState, g_loc);
+					break;
 				}
 
 				// Завершаем кадр ImGui

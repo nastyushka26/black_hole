@@ -89,6 +89,7 @@ void Camera::update(Input* input, float deltaTime) {
 
         if (currentRadius < minimumRadius) {
             position = glm::normalize(position) * minimumRadius;
+            reachedSingularity = true;
         }
     }
 }

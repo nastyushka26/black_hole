@@ -2,18 +2,18 @@
 #include <imgui.h>
 #include <glm/glm.hpp>
 #include "Camera.h"
+#include "localization.h"
+#include <string>
 
-// Перечисление состояний (если оно у вас в main.cpp, можно оставить там, 
-// но лучше вынести сюда для чистоты)
 enum class AppState {
     WELCOME_SCREEN,
     HELP_SCREEN,
     SETTINGS_SCREEN,
     GAMEPLAY,
-    PAUSE_MENU
+    PAUSE_MENU,
+    SIMULATION_COMPLETE 
 };
 
-// Структура для хранения настроек (пригодится для JSON позже)
 struct AppSettings {
     int language = 0; // 0 - EN, 1 - RU
     float mouseSensitivity = 1.0f;
@@ -22,9 +22,12 @@ struct AppSettings {
     bool isApproachMode = false;
 };
 
-// Функции отрисовки
-void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input);
-void DrawHelpScreen(AppState& state, AppSettings& settings);
-void DrawSettingsScreen(AppState& state, AppSettings& settings);
-void DrawGameplayHUD(const Camera& camera, const AppSettings& settings, AppState& state, Input* input);
-void DrawPauseMenu(AppState& state, AppSettings& settings, Input* input);
+// Утилита для замены {placeholder} в строке
+std::string FormatString(std::string str, const std::string& placeholder, const std::string& value);
+
+void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input, Localization& loc);
+void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc);
+void DrawSettingsScreen(AppState& state, AppSettings& settings, Localization& loc);
+void DrawGameplayHUD(const Camera& camera, const AppSettings& settings, AppState& state, Input* input, Localization& loc);
+void DrawPauseMenu(AppState& state, AppSettings& settings, Input* input, Localization& loc);
+void DrawSimulationComplete(AppState& state, Localization& loc);

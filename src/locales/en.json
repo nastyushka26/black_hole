@@ -75,9 +75,9 @@
       "title": "Controls",
       "items": [
         { "keys": "Mouse", "action": "Look around" },
-        { "keys": "W / ↑", "action": "Move towards the black hole" },
-        { "keys": "S / ↓", "action": "Move away from the black hole" },
-        { "keys": "A / D or ← / →", "action": "Move sideways" },
+        { "keys": "W/PgUp", "action": "Move towards the black hole" },
+        { "keys": "S/PgDn", "action": "Move away from the black hole" },
+        { "keys": "A/D or Home/End", "action": "Move sideways" },
         { "keys": "Release the keys", "action": "Stop and stay in place" },
         { "keys": "H", "action": "Show or hide the information panel (HUD)" },
         { "keys": "Esc", "action": "Pause, release the mouse cursor, open the menu" }
@@ -138,19 +138,19 @@
   },
 
   "main": {
-    "first_hint": "Move the mouse to look around · W/S or ↑/↓ — closer / away · A/D or ←/→ — sideways · H — info panel · Esc — menu",
+    "first_hint": "Move the mouse to look around, W/S or PgUp/PgDn — closer/away, A/D or Home/End — sideways , H — info panel, Esc — menu",
     "hud": {
       "title": "Information",
       "distance": "Distance",
-      "distance_value": "{rs} rs · {au} AU · {km} km",
+      "distance_value": "{rs} rs, {au} AU, {km} km",
       "rs": "Horizon radius rs",
       "rph": "Photon sphere rph",
       "risco": "Disk inner edge rISCO",
       "shadow": "Shadow radius",
-      "dilation": "Time dilation √(1 − rs/r)",
-      "proper_time": "Your time τ",
+      "dilation": "Time dilation (1 − rs/r)^(1/2)",
+      "proper_time": "Your time tau",
       "coordinate_time": "Distant time t",
-      "time_ratio": "dt/dτ",
+      "time_ratio": "dt/dtau",
       "fps": "FPS",
       "approach_on": "Approach mode: on",
       "controls_locked": "Movement keys disabled"
