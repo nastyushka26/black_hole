@@ -1,4 +1,4 @@
-#pragma once
+п»ї#pragma once
 #include <imgui.h>
 #include <glm/glm.hpp>
 #include "Camera.h"
@@ -11,7 +11,7 @@ enum class AppState {
     SETTINGS_SCREEN,
     GAMEPLAY,
     PAUSE_MENU,
-    SIMULATION_COMPLETE 
+    SIMULATION_COMPLETE
 };
 
 struct AppSettings {
@@ -22,14 +22,13 @@ struct AppSettings {
     bool isApproachMode = false;
 };
 
-// Утилита для замены {placeholder} в строке
 std::string FormatString(std::string str, const std::string& placeholder, const std::string& value);
 
-void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input, Localization& loc);
+void DrawWelcomeScreen(AppState& state, AppSettings& settings, Camera& camera, Input* input, Localization& loc);
 void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc);
 void DrawSettingsScreen(AppState& state, AppSettings& settings, Localization& loc);
 void DrawGameplayHUD(const Camera& camera, const AppSettings& settings, AppState& state, Input* input, Localization& loc);
-void DrawPauseMenu(AppState& state, AppSettings& settings, Input* input, Localization& loc);
-void DrawSimulationComplete(AppState& state, Localization& loc);
+void DrawPauseMenu(AppState& state, AppSettings& settings, Camera& camera, Input* input, Localization& loc);
+void DrawSimulationComplete(AppState& state, AppSettings& settings, Camera& camera, Localization& loc);
 void SaveSettings(const AppSettings& settings);
 void LoadSettings(AppSettings& settings);

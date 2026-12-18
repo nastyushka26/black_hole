@@ -191,9 +191,9 @@ void main() {
                 vec3 hitPoint = mix(prevPos, nextPos, t);
                 float distToCenter = length(hitPoint.xz);
 
-                if (distToCenter > rs * 2.8 && distToCenter < rs * 14.0) {
-                    hitDisk = true;
-                    float normDist = (distToCenter - rs * 2.8) / (rs * 14.0 - rs * 2.8);
+                if (distToCenter > rs * 3.0 && distToCenter < rs * 20.0) {
+    hitDisk = true;
+    float normDist = (distToCenter - rs * 3.0) / (rs * 20.0 - rs * 3.0);
                     float turb = noise3D(hitPoint * 1.4) * 0.55
                                + noise3D(hitPoint * 3.8) * 0.30
                                + noise3D(hitPoint * 9.0) * 0.15;

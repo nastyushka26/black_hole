@@ -226,6 +226,7 @@
       "time_ratio": "dt/dtau",
       "fps": "FPS",
       "approach_on": "Approach mode: on",
+      "approach_off": "Approach mode: off",
       "controls_locked": "Movement keys disabled"
     },
     "pause": {

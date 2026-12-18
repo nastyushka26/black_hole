@@ -226,6 +226,7 @@
       "time_ratio": "dt/dtau",
       "fps": "FPS",
       "approach_on": "Режим сближения: вкл.",
+      "approach_off": "Режим сближения: выкл.",
       "controls_locked": "Клавиши движения отключены"
     },
     "pause": {

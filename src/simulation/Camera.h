@@ -1,11 +1,9 @@
-#pragma once
+п»ї#pragma once
 #include <glm/glm.hpp>
 #include "Input.h"
 
 class Camera {
 public:
-    // Начальный ракурс оставлен прежним, чтобы не менять уже полученное изображение.
-    // Чёрная дыра и плоскость аккреционного диска остаются в центре (0, 0, 0), y = 0.
     glm::vec3 position = glm::vec3(0.0f, 4.5f, 30.0f);
 
     float yaw = -90.0f;
@@ -19,15 +17,19 @@ public:
     bool isFalling = false;
     bool reachedSingularity = false;
     bool invertY = false;
-    bool approachModeEnabled = false; // принудительный режим из меню
+    bool approachModeEnabled = false;
     bool crossedHorizon = false;
 
-    float properTime = 0.0f;   // tau
-    float coordinateTime = 0.0f; // t
+    float horizonCrossedMsgTimer = 0.0f;
+    float spaghettification = 1.0f;
+
+    float properTime = 0.0f;
+    float coordinateTime = 0.0f;
 
     glm::vec3 getForward() const;
     glm::mat4 getViewMatrix() const;
     glm::mat4 getProjectionMatrix(float aspect) const;
 
     void update(Input* input, float deltaTime);
+    void reset();
 };

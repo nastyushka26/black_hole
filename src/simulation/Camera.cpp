@@ -1,4 +1,4 @@
-#include "Camera.h"
+п»ї#include "Camera.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
@@ -17,48 +17,72 @@ glm::mat4 Camera::getViewMatrix() const {
     return glm::lookAt(position, position + getForward(), glm::vec3(0.0f, 1.0f, 0.0f));
 }
 
+// РР—РњР•РќР•РќРћ: СѓР±СЂР°РЅ spaghettification РёР· РїСЂРѕРµРєС†РёРё (СЌС„С„РµРєС‚ РѕСЃС‚Р°РІР»РµРЅ РІ С€РµР№РґРµСЂРµ)
 glm::mat4 Camera::getProjectionMatrix(float aspect) const {
     return glm::perspective(glm::radians(45.0f), aspect, 0.1f, 1000.0f);
 }
 
+void Camera::reset() {
+    position = glm::vec3(0.0f, 4.5f, 30.0f);
+    yaw = -90.0f;
+    pitch = -8.53f;
+    isFalling = false;
+    reachedSingularity = false;
+    approachModeEnabled = false;
+    crossedHorizon = false;
+    horizonCrossedMsgTimer = 0.0f;
+    spaghettification = 1.0f;
+    properTime = 0.0f;
+    coordinateTime = 0.0f;
+}
+
 void Camera::update(Input* input, float deltaTime) {
-    // Поворот камеры мышью (всегда)
+    // РџРѕРІРѕСЂРѕС‚ РєР°РјРµСЂС‹ РјС‹С€СЊСЋ
     yaw += input->getMouseDeltaX() * sensitivity;
     float dy = input->getMouseDeltaY();
     if (invertY) dy = -dy;
     pitch -= dy * sensitivity;
     pitch = std::clamp(pitch, -89.0f, 89.0f);
 
-    const float distToCenter = glm::length(position);
-
-    //  Пересечение горизонта (необратимо)
-    if (distToCenter < rs && !crossedHorizon) {
-        crossedHorizon = true;
-        isFalling = true; // под горизонтом всегда падаем
+    if (horizonCrossedMsgTimer > 0.0f) {
+        horizonCrossedMsgTimer -= deltaTime;
     }
 
-    // Логика включения/выключения засасывания
+    const float distToCenter = glm::length(position);
+
+    // РџРµСЂРµСЃРµС‡РµРЅРёРµ РіРѕСЂРёР·РѕРЅС‚Р° (РЅРµРѕР±СЂР°С‚РёРјРѕ)
+    if (distToCenter < rs && !crossedHorizon) {
+        crossedHorizon = true;
+        isFalling = true;
+        horizonCrossedMsgTimer = 4.0f;
+    }
+
+    // Р›РѕРіРёРєР° РІРєР»СЋС‡РµРЅРёСЏ/РІС‹РєР»СЋС‡РµРЅРёСЏ Р·Р°СЃР°СЃС‹РІР°РЅРёСЏ
     if (!crossedHorizon) {
-        // Пока не пересекли горизонт:
-        // - автозасасывание при подлёте < 3 rs
-        // - или принудительно, если кнопка "Approach mode" включена
         if (distToCenter < rs * 3.0f || approachModeEnabled) {
             isFalling = true;
         }
         else {
-            // Если кнопка выключена и мы не в зоне 3 rs — можно отменить падение
             isFalling = false;
         }
     }
 
-    // Вертикальное управление (доступно всегда)
+    // РР—РњР•РќР•РќРћ: РµРґРёРЅСЃС‚РІРµРЅРЅС‹Р№ СЂР°СЃС‡С‘С‚ СЃРїР°РіРµС‚С‚РёС„РёРєР°С†РёРё
+    if (distToCenter < rs * 3.0f) {
+        float factor = (rs * 3.0f) / std::fmax(distToCenter, rs * 0.05f);
+        spaghettification = std::clamp(factor, 1.0f, 6.0f);
+    }
+    else {
+        spaghettification = 1.0f;
+    }
+
+    // Р’РµСЂС‚РёРєР°Р»СЊРЅРѕРµ СѓРїСЂР°РІР»РµРЅРёРµ
     float verticalInput = 0.0f;
     if (input->isKeyDown(VK_SPACE))   verticalInput += 1.0f;
     if (input->isKeyDown(VK_CONTROL)) verticalInput -= 1.0f;
 
-    // Движение
+    // Р”РІРёР¶РµРЅРёРµ
     if (!isFalling) {
-        //  РУЧНОЕ УПРАВЛЕНИЕ (WASD) 
         glm::vec3 forward = getForward();
         forward.y = 0.0f;
         if (glm::length(forward) > 0.001f) forward = glm::normalize(forward);
@@ -77,21 +101,19 @@ void Camera::update(Input* input, float deltaTime) {
         position.y += verticalInput * verticalSpeed * deltaTime;
     }
     else {
-        // АВТОМАТИЧЕСКОЕ ЗАСАСЫВАНИЕ
+        // РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРѕРµ Р·Р°СЃР°СЃС‹РІР°РЅРёРµ
         const glm::vec3 toCenter = -glm::normalize(position);
         const float fallSpeed = 0.1f;
         position += toCenter * fallSpeed * deltaTime;
 
         position.y += verticalInput * (verticalSpeed * 0.5f) * deltaTime;
 
-        // Время
         properTime += deltaTime;
         float r = glm::length(position);
         if (r > rs) {
             coordinateTime += deltaTime / std::sqrt(1.0f - rs / r);
         }
 
-        // Достижение сингулярности
         const float minimumRadius = rs * 0.05f;
         const float currentRadius = glm::length(position);
         if (currentRadius < minimumRadius) {

@@ -1,9 +1,9 @@
 ﻿#include "ui.h"
 #include <vector>
 #include <fstream>
+#include <cmath>
 #include <nlohmann/json.hpp>
 
-// Вспомогательные функции
 std::string FormatString(std::string str, const std::string& placeholder, const std::string& value) {
     size_t pos = str.find(placeholder);
     if (pos != std::string::npos) {
@@ -20,8 +20,7 @@ static void PushStartButtonColors() {
 }
 static void PopStartButtonColors() { ImGui::PopStyleColor(4); }
 
-// Экраны
-void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input, Localization& loc) {
+void DrawWelcomeScreen(AppState& state, AppSettings& settings, Camera& camera, Input* input, Localization& loc) {
     ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
     ImGui::SetNextWindowSize(ImVec2(800, 600), ImGuiCond_Always);
@@ -45,21 +44,20 @@ void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input, Loc
     ImGui::Separator();
     ImGui::Spacing();
 
-    // Локализованный выбор языка
     auto langs = loc.getAvailableLanguages();
-    static int currentLangIdx = 0; // Индекс в списке доступных языков
-    // Синхронизируем индекс с настройками (если язык был изменен в другом месте)
-    if (settings.language >= 0 && settings.language < langs.size()) {
+    static int currentLangIdx = 0;
+    if (settings.language >= 0 && settings.language < static_cast<int>(langs.size())) {
         currentLangIdx = settings.language;
     }
 
-    if (ImGui::BeginCombo(loc.t("welcome.language_label").c_str(), langs[currentLangIdx].second.c_str())) {
-        for (int i = 0; i < langs.size(); i++) {
+    if (!langs.empty() && ImGui::BeginCombo(loc.t("welcome.language_label").c_str(), langs[currentLangIdx].second.c_str())) {
+        for (int i = 0; i < static_cast<int>(langs.size()); i++) {
             bool isSelected = (currentLangIdx == i);
             if (ImGui::Selectable(langs[i].second.c_str(), isSelected)) {
                 currentLangIdx = i;
                 settings.language = i;
-                loc.setLanguage(langs[i].first); // Меняем язык
+                loc.setLanguage(langs[i].first);
+                SaveSettings(settings);
             }
             if (isSelected) ImGui::SetItemDefaultFocus();
         }
@@ -74,6 +72,8 @@ void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input, Loc
 
     PushStartButtonColors();
     if (ImGui::Button(loc.t("welcome.btn_start").c_str(), ImVec2(halfWidth, buttonHeight))) {
+        camera.reset();
+        settings.isApproachMode = false;
         state = AppState::GAMEPLAY;
         input->captureMouse(true);
     }
@@ -93,23 +93,17 @@ void DrawWelcomeScreen(AppState& state, AppSettings& settings, Input* input, Loc
     }
 
     ImGui::SetCursorPosY(ImGui::GetWindowHeight() - 30);
-    std::string versionStr = FormatString(loc.t("welcome.version"), "{version}", "0.4.0");
+    std::string versionStr = FormatString(loc.t("welcome.version"), "{version}", "1.0.0");
     ImGui::TextDisabled("%s", versionStr.c_str());
     ImGui::End();
 }
 
 void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
     ImGuiIO& io = ImGui::GetIO();
-    // Задаем отступ от краев (например, 50 пикселей)
     float margin = 25.0f;
-
-    // Вычисляем размер окна: размер экрана минус отступы с двух сторон
     ImVec2 helpSize = ImVec2(io.DisplaySize.x - margin * 2, io.DisplaySize.y - margin * 2);
 
-    // Позиционируем окно по центру
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-
-    // Устанавливаем вычисленный размер
     ImGui::SetNextWindowSize(helpSize, ImGuiCond_Always);
     ImGui::Begin("Help", nullptr,
         ImGuiWindowFlags_NoDecoration |
@@ -125,8 +119,7 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
     if (ImGui::BeginTabBar("HelpTabs")) {
         if (ImGui::BeginTabItem(loc.t("help.tabs.model").c_str())) {
             ImGui::Spacing();
-            auto paragraphs = loc.tArray("help.model.paragraphs");
-            for (const auto& p : paragraphs) {
+            for (const auto& p : loc.tArray("help.model.paragraphs")) {
                 ImGui::TextWrapped("%s", p.c_str());
                 ImGui::Spacing();
             }
@@ -134,7 +127,7 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.controls").c_str())) {
             ImGui::Spacing();
-            for (int i = 0; i < 8; i++) { // Теперь 8 пунктов (добавили Space/Ctrl)
+            for (int i = 0; i < 8; i++) {
                 std::string key = "help.controls.items." + std::to_string(i) + ".keys";
                 std::string action = "help.controls.items." + std::to_string(i) + ".action";
                 if (loc.t(key) != key) {
@@ -145,8 +138,7 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.approach").c_str())) {
             ImGui::Spacing();
-            auto paragraphs = loc.tArray("help.approach.paragraphs");
-            for (const auto& p : paragraphs) {
+            for (const auto& p : loc.tArray("help.approach.paragraphs")) {
                 ImGui::TextWrapped("%s", p.c_str());
                 ImGui::Spacing();
             }
@@ -167,8 +159,7 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.sources").c_str())) {
             ImGui::Spacing();
-            auto sources = loc.tArray("help.sources.items");
-            for (const auto& s : sources) {
+            for (const auto& s : loc.tArray("help.sources.items")) {
                 ImGui::TextWrapped("- %s", s.c_str());
             }
             ImGui::EndTabItem();
@@ -197,22 +188,33 @@ void DrawSettingsScreen(AppState& state, AppSettings& settings, Localization& lo
 
     auto langs = loc.getAvailableLanguages();
     static int currentLangIdx = 0;
-    if (ImGui::BeginCombo(loc.t("settings.language").c_str(), langs[currentLangIdx].second.c_str())) {
-        for (int i = 0; i < langs.size(); i++) {
+    if (settings.language >= 0 && settings.language < static_cast<int>(langs.size())) {
+        currentLangIdx = settings.language;
+    }
+
+    if (!langs.empty() && ImGui::BeginCombo(loc.t("settings.language").c_str(), langs[currentLangIdx].second.c_str())) {
+        for (int i = 0; i < static_cast<int>(langs.size()); i++) {
             bool isSelected = (currentLangIdx == i);
             if (ImGui::Selectable(langs[i].second.c_str(), isSelected)) {
                 currentLangIdx = i;
                 settings.language = i;
                 loc.setLanguage(langs[i].first);
+                SaveSettings(settings);
             }
             if (isSelected) ImGui::SetItemDefaultFocus();
         }
         ImGui::EndCombo();
     }
 
-    ImGui::SliderFloat(loc.t("settings.mouse_sensitivity").c_str(), &settings.mouseSensitivity, 0.1f, 3.0f, "%.1f");
-    ImGui::Checkbox(loc.t("settings.invert_y").c_str(), &settings.invertY);
-    ImGui::Checkbox(loc.t("settings.hud").c_str(), &settings.showHUD);
+    if (ImGui::SliderFloat(loc.t("settings.mouse_sensitivity").c_str(), &settings.mouseSensitivity, 0.1f, 3.0f, "%.1f")) {
+        SaveSettings(settings);
+    }
+    if (ImGui::Checkbox(loc.t("settings.invert_y").c_str(), &settings.invertY)) {
+        SaveSettings(settings);
+    }
+    if (ImGui::Checkbox(loc.t("settings.hud").c_str(), &settings.showHUD)) {
+        SaveSettings(settings);
+    }
 
     ImGui::Spacing();
     ImGui::TextDisabled("%s", loc.t("settings.saved").c_str());
@@ -226,6 +228,7 @@ void DrawSettingsScreen(AppState& state, AppSettings& settings, Localization& lo
         settings.mouseSensitivity = 1.0f;
         settings.invertY = false;
         settings.showHUD = true;
+        SaveSettings(settings);
     }
     ImGui::End();
 }
@@ -241,63 +244,79 @@ void DrawGameplayHUD(const Camera& camera, const AppSettings& settings, AppState
         ImGui::Separator();
 
         float dist = glm::length(camera.position);
+        float r_ph = 1.5f * camera.rs;
+        float r_isco = 3.0f * camera.rs;
+        float r_shadow = 2.598f * camera.rs;
+        float timeDilation = (dist > camera.rs) ? std::sqrt(1.0f - camera.rs / dist) : 0.0f;
         ImGui::Text("%s: %.2f rs", loc.t("main.hud.distance").c_str(), dist);
         ImGui::Text("%s: 2.953*10^8 km", loc.t("main.hud.rs").c_str());
+        ImGui::Text("%s: %.2f rs", loc.t("main.hud.rph").c_str(), r_ph);
+        ImGui::Text("%s: %.2f rs", loc.t("main.hud.risco").c_str(), r_isco);
+        ImGui::Text("%s: %.2f rs", loc.t("main.hud.shadow").c_str(), r_shadow);
         ImGui::Text("%s: %.1f", loc.t("main.hud.fps").c_str(), io.Framerate);
-        
+
+        ImGui::Separator();
         ImGui::Text("%s: %.1f s", loc.t("main.hud.proper_time").c_str(), camera.properTime);
         ImGui::Text("%s: %.1f s", loc.t("main.hud.coordinate_time").c_str(), camera.coordinateTime);
+        ImGui::Text("%s: %.3f", loc.t("main.hud.dilation").c_str(), timeDilation);
         ImGui::Text("%s: %.2f", loc.t("main.hud.time_ratio").c_str(),
-            (camera.properTime > 0) ? (camera.coordinateTime / camera.properTime) : 1.0f);
+            (camera.properTime > 0.0f) ? (camera.coordinateTime / camera.properTime) : 1.0f);
 
+        ImGui::Separator();
         if (camera.isFalling) {
             ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.0f, 1.0f), "%s", loc.t("main.hud.approach_on").c_str());
         }
         else {
-            ImGui::TextDisabled("Approach mode: off"); 
+            ImGui::TextDisabled("%s", loc.t("main.hud.approach_off").c_str());
         }
+
         ImGui::End();
     }
-
+    // Сообщение при пересечении горизонта событий
+    if (camera.horizonCrossedMsgTimer > 0.0f) {
+        ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.25f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+        ImGui::Begin("HorizonAlert", nullptr,
+            ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
+            ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoInputs);
+        ImGui::SetWindowFontScale(1.4f);
+        ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "%s", loc.t("messages.I_HORIZON_CROSSED").c_str());
+        ImGui::SetWindowFontScale(1.0f);
+        ImGui::End();
+    }
     // Нижняя панель подсказок
     ImGui::SetNextWindowPos(ImVec2(0.0f, io.DisplaySize.y - 50.0f), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, 50.0f), ImGuiCond_Always);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, 0.6f)); // Темный полупрозрачный фон
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.0f, 0.0f, 0.0f, 0.6f));
     ImGui::Begin("Hints", nullptr,
         ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoFocusOnAppearing);
-
-    ImGui::SetCursorPosY(15.0f); // Отступ сверху
-    ImGui::SetCursorPosX(20.0f); // Отступ слева
+    ImGui::SetCursorPosY(15.0f);
+    ImGui::SetCursorPosX(20.0f);
     ImGui::Text("%s", loc.t("main.first_hint").c_str());
-
     ImGui::End();
     ImGui::PopStyleColor();
-
     if (input->wasKeyPressed(VK_ESCAPE)) {
         state = AppState::PAUSE_MENU;
         input->captureMouse(false);
     }
 }
-
-void DrawSimulationComplete(AppState& state, Localization& loc) {
+void DrawSimulationComplete(AppState& state, AppSettings& settings, Camera& camera, Localization& loc) {
     ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f),
         ImGuiCond_Always, ImVec2(0.5f, 0.5f));
     ImGui::Begin("Complete", nullptr,
         ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
         ImGuiWindowFlags_NoSavedSettings);
-
     ImGui::SetWindowFontScale(1.6f);
     ImGui::TextWrapped("%s", loc.t("messages.I_SIMULATION_COMPLETE").c_str());
     ImGui::SetWindowFontScale(1.0f);
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
-
     if (ImGui::Button(loc.t("main.pause.btn_main_menu").c_str(), ImVec2(220, 40))) {
+        camera.reset();
+        settings.isApproachMode = false;
         state = AppState::WELCOME_SCREEN;
-        // тут при желании — сброс камеры и флагов
     }
     ImGui::SameLine();
     if (ImGui::Button(loc.t("main.pause.btn_exit").c_str(), ImVec2(220, 40))) {
@@ -305,28 +324,21 @@ void DrawSimulationComplete(AppState& state, Localization& loc) {
     }
     ImGui::End();
 }
-
-void DrawPauseMenu(AppState& state, AppSettings& settings, Input* input, Localization& loc) {
+void DrawPauseMenu(AppState& state, AppSettings& settings, Camera& camera, Input* input, Localization& loc) {
     ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
     ImGui::Begin("Paused", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize);
-
     ImGui::SetWindowFontScale(1.5f);
     ImGui::Text("%s", loc.t("main.pause.title").c_str());
     ImGui::SetWindowFontScale(1.0f);
     ImGui::Separator();
     ImGui::Spacing();
-
-    // 1. Вычисляем ширину для ВСЕХ кнопок по самому длинному тексту (режим сближения)
     std::string approachStr = settings.isApproachMode
         ? loc.t("main.pause.btn_approach_off")
         : loc.t("main.pause.btn_approach_on");
-
     float maxTextWidth = ImGui::CalcTextSize(approachStr.c_str()).x;
-    float buttonWidth = maxTextWidth + 40.0f; // Отступы по бокам
-    if (buttonWidth < 200.0f) buttonWidth = 200.0f; // Минимальная ширина
-
-    // 2. Рисуем кнопки с одинаковой шириной buttonWidth
+    float buttonWidth = maxTextWidth + 40.0f;
+    if (buttonWidth < 200.0f) buttonWidth = 200.0f;
     if (ImGui::Button(loc.t("main.pause.btn_resume").c_str(), ImVec2(buttonWidth, 40))) {
         state = AppState::GAMEPLAY;
         input->captureMouse(true);
@@ -340,26 +352,25 @@ void DrawPauseMenu(AppState& state, AppSettings& settings, Input* input, Localiz
         state = AppState::SETTINGS_SCREEN;
     }
     ImGui::Spacing();
-
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.3f, 0.4f, 1.0f));
     if (ImGui::Button(approachStr.c_str(), ImVec2(buttonWidth, 40))) {
         settings.isApproachMode = !settings.isApproachMode;
+        camera.approachModeEnabled = settings.isApproachMode;
         SaveSettings(settings);
     }
     ImGui::PopStyleColor();
-
     ImGui::Spacing();
     if (ImGui::Button(loc.t("main.pause.btn_main_menu").c_str(), ImVec2(buttonWidth, 40))) {
+        camera.reset();
+        settings.isApproachMode = false;
         state = AppState::WELCOME_SCREEN;
     }
     ImGui::Spacing();
     if (ImGui::Button(loc.t("main.pause.btn_exit").c_str(), ImVec2(buttonWidth, 40))) {
         PostQuitMessage(0);
     }
-
     ImGui::End();
 }
-
 void SaveSettings(const AppSettings& settings) {
     nlohmann::json j;
     j["language"] = settings.language;
@@ -367,7 +378,6 @@ void SaveSettings(const AppSettings& settings) {
     j["invertY"] = settings.invertY;
     j["showHUD"] = settings.showHUD;
     j["isApproachMode"] = settings.isApproachMode;
-
     std::ofstream file("config.json");
     if (file.is_open()) {
         file << j.dump(4);
@@ -384,10 +394,9 @@ void LoadSettings(AppSettings& settings) {
             settings.mouseSensitivity = j.value("mouseSensitivity", 1.0f);
             settings.invertY = j.value("invertY", false);
             settings.showHUD = j.value("showHUD", true);
-            settings.isApproachMode = j.value("isApproachMode", false);
+            settings.isApproachMode = false; // При запуске приложения режим сближения всегда выключен
         }
         catch (...) {
-            // Если файл битый — используем дефолтные настройки
         }
         file.close();
     }
