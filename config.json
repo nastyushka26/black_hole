@@ -1,6 +1,6 @@
 {
     "invertY": false,
-    "isApproachMode": true,
+    "isApproachMode": false,
     "language": 0,
     "mouseSensitivity": 1.0,
     "showHUD": true

@@ -18,6 +18,9 @@ public:
     float rs = 1.0f;
     bool isFalling = false;
     bool reachedSingularity = false;
+    bool invertY = false;
+    bool approachModeEnabled = false; // принудительный режим из меню
+    bool crossedHorizon = false;
 
     float properTime = 0.0f;   // tau
     float coordinateTime = 0.0f; // t
