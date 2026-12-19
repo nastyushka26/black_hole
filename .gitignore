@@ -2,6 +2,7 @@
 x64/
 Debug/
 Release/
+Release_Package/
 build/
 
 # Настройки пользователя Visual Studio (у каждого свои, в Git не нужны)
