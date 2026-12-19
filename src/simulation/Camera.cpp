@@ -78,8 +78,13 @@ void Camera::update(Input* input, float deltaTime) {
 
     // Вертикальное управление
     float verticalInput = 0.0f;
-    if (input->isKeyDown(VK_SPACE))   verticalInput += 1.0f;
-    if (input->isKeyDown(VK_CONTROL)) verticalInput -= 1.0f;
+    if (input->isKeyDown(VK_SPACE))   
+        verticalInput += 1.0f;
+    if (input->isKeyDown(VK_CONTROL)) 
+        verticalInput -= 1.0f;
+    if (crossedHorizon) {
+        verticalInput = 0.0f;
+    }
 
     // Движение
     if (!isFalling) {
@@ -102,6 +107,7 @@ void Camera::update(Input* input, float deltaTime) {
     }
     else {
         // Автоматическое засасывание
+        verticalInput = 0.0f; // отключаем кнопки ctrl+space
         const glm::vec3 toCenter = -glm::normalize(position);
         const float fallSpeed = 0.1f;
         position += toCenter * fallSpeed * deltaTime;

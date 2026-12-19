@@ -109,23 +109,29 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
         ImGuiWindowFlags_NoDecoration |
         ImGuiWindowFlags_NoMove |
         ImGuiWindowFlags_NoSavedSettings |
-        ImGuiWindowFlags_AlwaysVerticalScrollbar);
+        ImGuiWindowFlags_NoScrollWithMouse);
 
     ImGui::SetWindowFontScale(1.5f);
     ImGui::Text("%s", loc.t("help.title").c_str());
     ImGui::SetWindowFontScale(1.0f);
     ImGui::Separator();
 
+    // Прокручивается только текст вкладки, кнопка «Назад» остаётся внизу
+    const ImVec2 textSize(0.0f, -60.0f);
+
     if (ImGui::BeginTabBar("HelpTabs")) {
         if (ImGui::BeginTabItem(loc.t("help.tabs.model").c_str())) {
+            ImGui::BeginChild("HelpText", textSize);
             ImGui::Spacing();
             for (const auto& p : loc.tArray("help.model.paragraphs")) {
                 ImGui::TextWrapped("%s", p.c_str());
                 ImGui::Spacing();
             }
+            ImGui::EndChild();
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.controls").c_str())) {
+            ImGui::BeginChild("HelpText", textSize);
             ImGui::Spacing();
             for (int i = 0; i < 8; i++) {
                 std::string key = "help.controls.items." + std::to_string(i) + ".keys";
@@ -134,17 +140,21 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
                     ImGui::BulletText("%s - %s", loc.t(key).c_str(), loc.t(action).c_str());
                 }
             }
+            ImGui::EndChild();
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.approach").c_str())) {
+            ImGui::BeginChild("HelpText", textSize);
             ImGui::Spacing();
             for (const auto& p : loc.tArray("help.approach.paragraphs")) {
                 ImGui::TextWrapped("%s", p.c_str());
                 ImGui::Spacing();
             }
+            ImGui::EndChild();
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.glossary").c_str())) {
+            ImGui::BeginChild("HelpText", textSize);
             ImGui::Spacing();
             for (int i = 0; i < 20; i++) {
                 std::string termKey = "help.glossary.terms." + std::to_string(i) + ".term";
@@ -155,13 +165,16 @@ void DrawHelpScreen(AppState& state, AppSettings& settings, Localization& loc) {
                     ImGui::Spacing();
                 }
             }
+            ImGui::EndChild();
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem(loc.t("help.tabs.sources").c_str())) {
+            ImGui::BeginChild("HelpText", textSize);
             ImGui::Spacing();
             for (const auto& s : loc.tArray("help.sources.items")) {
                 ImGui::TextWrapped("- %s", s.c_str());
             }
+            ImGui::EndChild();
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();

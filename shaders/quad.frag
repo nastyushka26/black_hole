@@ -101,12 +101,14 @@ void main() {
 
     float rs = max(u_rs, 0.0001);
     float cameraRadius = length(u_cameraPos);
-    bool insideHorizon = cameraRadius < rs;
+    // Сжатие начинаем чуть раньше горизонта: на 1.06 rs скорости сужения кольца совпадают
+    float rSwitch = rs * 1.06;
+    bool insideHorizon = cameraRadius < rSwitch;
 
     // СЖАТИЕ ВНУТРИ ГОРИЗОНТА: применяем к rayDir ДО трассировки
     if (insideHorizon) {
         vec3 outward = normalize(u_cameraPos);
-        float progress = clamp(cameraRadius / rs, 0.0, 1.0); // 1.0 на горизонте, 0.0 в центре
+        float progress = clamp(cameraRadius / rSwitch, 0.0, 1.0); // 1.0 на горизонте, 0.0 в центре
         float maxConeAngle = 0.7 * smoothstep(0.0, 1.0, progress);
 
         float cosAngle = clamp(dot(rayDir, outward), -1.0, 1.0);
@@ -134,8 +136,8 @@ void main() {
 
     vec3 camPos = u_cameraPos;
     if (insideHorizon) {
-        camPos = normalize(u_cameraPos) * rs * 1.01;
-        cameraRadius = rs * 1.01;
+        camPos = normalize(u_cameraPos) * rSwitch;
+        cameraRadius = rSwitch;
     }
 
     // ТРАССИРОВКА 
@@ -173,6 +175,7 @@ void main() {
             if (r > 250.0 || u <= 1.0 / 250.0) { outgoingDir = prevDir; break; }
 
             float dPhi = (r < rs * 8.0) ? 0.0045 : 0.012;
+            dPhi *= mix(1.0, 3.0, smoothstep(0.5, 2.0, h / rs)); // крупнее шаг там, где это безопасно
             float nextU = u;
             float nextDu = du;
             rk4GeodesicStep(nextU, nextDu, dPhi, rs);
