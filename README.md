@@ -15,11 +15,21 @@
 
 > Требование ТЗ 5.7.5: установка — не более трёх действий. Интернет для работы не нужен.
 
-1. Скачайте архив `BH-Schwarzschild-<версия>-win64.zip` со страницы [Releases](https://github.com/nastyushka26/black_hole/releases).
-2. Распакуйте архив в любую папку (например, `C:\Programs\BH-Schwarzschild`).
-3. Запустите `BH-Schwarzschild.exe`.
+## Скачать и запустить
+1. Перейдите в раздел [Releases](../../releases).
+2. Скачайте `black_hole_v1.zip`.
+3. Распакуйте и запустите `black_hole.exe`.
 
-Удаление — удалить папку. Настройки хранятся в `%APPDATA%\BH-Schwarzschild\config.json` (ТЗ 5.6.4), их можно удалить отдельно.
+## Управление
+- Мышь — осмотр
+- W/S или PgUp/PgDn — ближе/дальше
+- A/D или Home/End — в сторону
+- Space/Ctrl — вверх/вниз
+- H — показать/скрыть HUD
+- Esc — пауза/меню
+
+## Сборка из исходников
+Откройте `black_hole.vcxproj` в Visual Studio 2022, выберите Release | x64, соберите.
 
 Если приложение не запускается:
 
