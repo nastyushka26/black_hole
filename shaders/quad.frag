@@ -132,10 +132,16 @@ void main() {
         rayDir = squeezedDir; //продолжаем с сжатым лучом
     }
 
+    vec3 camPos = u_cameraPos;
+    if (insideHorizon) {
+        camPos = normalize(u_cameraPos) * rs * 1.01;
+        cameraRadius = rs * 1.01;
+    }
+
     // ТРАССИРОВКА 
-    vec3 eR0 = normalize(u_cameraPos);
+    vec3 eR0 = normalize(camPos);
     float radialDir = dot(eR0, rayDir);
-    vec3 hVec = cross(u_cameraPos, rayDir);
+    vec3 hVec = cross(camPos, rayDir);
     float fCamera = max(1.0 - rs / max(cameraRadius, rs * 1.001), 1e-5);
     float h = length(hVec) / sqrt(fCamera);
 
@@ -151,14 +157,14 @@ void main() {
             outgoingDir = rayDir;
         }
     } else {
-        vec3 eH = normalize(cross(u_cameraPos, rayDir));
+        vec3 eH = normalize(cross(camPos, rayDir));
         vec3 eT0 = normalize(cross(eH, eR0));
 
         float u = 1.0 / max(cameraRadius, 0.0001);
         float du = -radialDir / h;
         float phi = 0.0;
 
-        vec3 prevPos = u_cameraPos;
+        vec3 prevPos = camPos;
         vec3 prevDir = rayDir;
 
         for (int i = 0; i < 2200; ++i) {
