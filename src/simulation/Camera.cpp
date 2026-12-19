@@ -51,10 +51,10 @@ void Camera::update(Input* input, float deltaTime) {
     const float distToCenter = glm::length(position);
 
     // Пересечение горизонта (необратимо)
-    if (distToCenter < rs && !crossedHorizon) {
+    if (distToCenter < rs * 1.02f && !crossedHorizon) {
         crossedHorizon = true;
         isFalling = true;
-        horizonCrossedMsgTimer = 4.0f;
+        horizonCrossedMsgTimer = 6.0f;
     }
 
     // Логика включения/выключения засасывания

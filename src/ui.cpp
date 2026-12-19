@@ -273,7 +273,7 @@ void DrawGameplayHUD(const Camera& camera, const AppSettings& settings, AppState
         ImGui::End();
     }
     // Сообщение при пересечении горизонта событий
-    if (camera.horizonCrossedMsgTimer > 0.0f) {
+    if (camera.crossedHorizon && !camera.reachedSingularity) {
         ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.25f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
         ImGui::Begin("HorizonAlert", nullptr,
             ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |

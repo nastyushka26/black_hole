@@ -184,6 +184,11 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
                 camera.invertY = appSettings.invertY;
                 camera.approachModeEnabled = appSettings.isApproachMode;
 
+                if (hInput->wasKeyPressed('H')) {
+                    appSettings.showHUD = !appSettings.showHUD;
+                    SaveSettings(appSettings);
+                }
+
                 camera.update(hInput, deltaTime);
 
                 if (camera.reachedSingularity) {
